@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Generated artifacts
+build/
+*.pyc
+
+# Tooling
+.playwright-mcp/
+node_modules/
+
+# OS
+.DS_Store

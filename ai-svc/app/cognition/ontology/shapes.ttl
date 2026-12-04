@@ -1,0 +1,56 @@
+@prefix phpp: <https://example.com/ontology/phpp/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+phpp:ConceptShape a sh:NodeShape ;
+    sh:targetClass phpp:Concept ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^https://arx\\.build/ontology/phpp/" ;
+    sh:property [ sh:path phpp:canonicalName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype rdf:langString ; sh:languageIn ( "en" ) ] ;
+    sh:property [ sh:path phpp:conceptType ; sh:minCount 1 ; sh:maxCount 1 ; sh:class phpp:ConceptType ] ;
+    sh:property [ sh:path phpp:unitFamily ; sh:minCount 1 ; sh:maxCount 1 ; sh:class phpp:UnitFamily ] ;
+    sh:property [ sh:path phpp:lexiconKey ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:workbookAlias ; sh:datatype rdf:langString ; sh:languageIn ( "en" "de" ) ] ;
+    sh:property [ sh:path phpp:corpusTerm ; sh:datatype rdf:langString ; sh:languageIn ( "en" "de" ) ] ;
+    sh:property [ sh:path phpp:userTerm ; sh:datatype rdf:langString ; sh:languageIn ( "es" ) ] ;
+    sh:property [ sh:path phpp:namedRange ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:hasAssociation ; sh:class phpp:RetrievalAssociation ] .
+
+phpp:AssociationShape a sh:NodeShape ;
+    sh:targetClass phpp:RetrievalAssociation ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path phpp:sourceConcept ; sh:minCount 1 ; sh:maxCount 1 ; sh:class phpp:Concept ] ;
+    sh:property [ sh:path phpp:targetConcept ; sh:minCount 1 ; sh:maxCount 1 ; sh:class phpp:Concept ] ;
+    sh:property [ sh:path phpp:ordinal ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path phpp:meaning ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype rdf:langString ; sh:languageIn ( "en" ) ] .
+
+phpp:WorkbookBindingShape a sh:NodeShape ;
+    sh:targetClass phpp:WorkbookBinding ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path phpp:boundConcept ; sh:minCount 1 ; sh:maxCount 1 ; sh:class phpp:Concept ] ;
+    sh:property [ sh:path phpp:coordinate ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:workbookSha ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:bindingMethod ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:in ( "named_range"^^xsd:string "reviewed_concept_index"^^xsd:string "operator_result"^^xsd:string ) ] ;
+    sh:property [ sh:path phpp:confidence ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:or (
+        [ sh:property [ sh:path phpp:bindingMethod ; sh:hasValue "reviewed_concept_index"^^xsd:string ] ;
+          sh:property [ sh:path phpp:reviewedBy ; sh:minCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ]
+        [ sh:property [ sh:path phpp:bindingMethod ; sh:in ( "named_range"^^xsd:string "operator_result"^^xsd:string ) ] ]
+    ) .
+
+phpp:ProjectContextRecordShape a sh:NodeShape ;
+    sh:targetClass phpp:ProjectContextRecord ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path phpp:projectIdentifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path phpp:recordValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:recordPredicate ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:authorIdentifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path phpp:sourceFact ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:sourceEpisode ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path phpp:validFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path phpp:recordedAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path phpp:approvalState ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path prov:wasAttributedTo ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .

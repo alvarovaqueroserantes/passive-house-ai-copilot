@@ -1,0 +1,35 @@
+# Reviewed gitleaks findings — phcopilot
+#
+# One fingerprint per line: <commit>:<file>:<rule>:<line>. A fingerprint here
+# means "a human looked at this line and there is no secret in it". Never add
+# one to make CI green without reading the line first.
+#
+# The full-history scan started on 2026-09-09, when the move into the Platform-build
+# organisation forced the switch from gitleaks-action (licensed for orgs) to the
+# gitleaks binary. The Action only ever read each PR's own commits, so these
+# findings had sat unexamined since July.
+#
+# ── 2026-09-09 · reviewed by Alvaro (with Claude) · 3 findings, 0 secrets ─────
+#
+# All three are the `generic-api-key` rule firing on a TypeScript object
+# literal whose property name is `key`, followed by a long snake_case metric
+# identifier: the sort-option table in BuildingsBrowser and the
+# distribution-field table in InsightsView. No credential. Both files were
+# deleted from the tree since; these live only in July history.
+#
+# Deliberately NOT reproducing one of those lines here. The first version of
+# this file quoted one verbatim (commit 5850af02), which made the file itself a
+# fourth finding. Rewording it in a later commit does not help: the scan reads
+# history, and history is not rewritten in this repository. So the fourth
+# fingerprint below is this file's own comment — a text line in an ignore file,
+# reviewed by the person who wrote it.
+#
+# The lesson is cheap and worth keeping: in a repository scanned over its whole
+# history, a comment costs as much as code. Describe a pattern, do not paste it.
+
+f6069b34101a9735b110923fcfa978b4894c7b65:web/components/BuildingsBrowser.tsx:generic-api-key:9
+f6069b34101a9735b110923fcfa978b4894c7b65:web/components/BuildingsBrowser.tsx:generic-api-key:10
+02e2d3d9c03b432e356d649ea43677ca195d0688:web/components/InsightsView.tsx:generic-api-key:17
+
+# The ignore file quoting the pattern it documents (see the note above).
+5850af02611a210285ffc44f7e07ce90490a098f:.gitleaksignore:generic-api-key:16

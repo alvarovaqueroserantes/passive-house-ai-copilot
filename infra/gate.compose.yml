@@ -1,0 +1,195 @@
+# The backend full gate, as a thing in the repository rather than a thing someone
+# remembers.
+#
+#   docker compose -f infra/gate.compose.yml run --rm --build gate
+#
+# WHY THIS FILE EXISTS. On 2026-08-27 the full gate ran to completion for the first
+# time on the developer machine, and it reported SEVEN FAILURES THAT WERE NOT REAL:
+# `tests/test_db.py::TestEpwIngest` reads `data/ingest_epw_bulk.py`, and the run had
+# been launched with fourteen hand-written `-v` flags, one of which was missing. The
+# failures were caught only because someone read the test names instead of trusting
+# the count. A gate assembled from a list a human maintains is a gate that can go
+# green without having been asked — the failure mode CLAUDE.md records three times.
+#
+# THE FIX IS NOT A BETTER LIST. It is one mount, so that there is no list.
+#
+# `/repo` is the whole working tree, read-only. Everything the suite reads lives
+# there: `ai-svc/`, `web/` (test_wiring_invariants), `data/rag`,
+# `data/schema.sql`, `data/junction_catalog.json`,
+# `data/ingest_epw_bulk.py`, and — because they are tracked, deliberately —
+# `data/knowledge/vectors.npz` and `chunks.jsonl`, the corpus whose recall the
+# shipped numbers were measured against. (It was the on-disk Qdrant directory until
+# 2026-09-07; the archive replaced it because the directory's exclusive flock is
+# what limited this service to one worker.)
+#
+# The ONE thing the image supplies that the tree cannot is the 1.2 GB fastembed model
+# cache, baked at build time so a first query does not download it. That is why the
+# two cache variables below point back into `/srv` while the code runs from `/repo`.
+#
+# THE LICENSED WORKBOOKS GET THEIR OWN MOUNT, and that is not redundancy.
+#
+# `testdata/` is gitignored — a licensed PHPP workbook must never ride inside a
+# published image — so it is a local directory that happens to sit in the tree, and
+# on a git WORKTREE it is usually a junction or a symlink into the main checkout.
+# Measured 2026-08-27: Docker Desktop does NOT follow a Windows junction when it
+# traverses INTO an already-mounted parent, so `/repo/testdata` simply did not
+# exist, and the first run through this file reached 52% in 45 seconds because it
+# was silently skipping every `slow` test (221 of them at the time; 271 today). The
+# same junction mounts fine when it
+# is the mount SOURCE — which is why it is named here explicitly.
+#
+# That near-miss is why `PLATFORM_REQUIRE_REAL_WORKBOOKS=1` is set below. It is not a
+# convenience: a missing required AKTUELL workbook aborts, and an unrelated skipped
+# `slow` test fails. Only identified tests for absent optional workbooks may skip;
+# that is a reduced gate, not evidence that those tests passed. The check that caught this
+# by hand — "33 skips with the workbooks, ~254 without" — is now the suite's job
+# rather than the reader's.
+#
+# Run it on Linux, not on the Windows host. Measured on this branch: Windows dies at
+# 68% inside `test_rag.py::test_a_second_process_can_search_when_it_reads_its_own_copy`,
+# because `rag._private_copy`'s `shutil.copytree` fails over Qdrant's `.lock` there.
+# The historical attempts stopped at 67% and 43%. The suite did not have a problem.
+#
+# One more measured caveat, from the same day: a 74-minute run competes with a
+# laptop's sleep. A run lost overnight to suspension restarts on wake and reports
+# nothing. Hold the machine awake, or run this where nothing sleeps.
+
+name: platform-gate
+
+services:
+  gate:
+    build:
+      context: ..
+      dockerfile: infra/ai-svc.Dockerfile
+      # The production image plus git — nothing else. See the `gate` stage in the
+      # Dockerfile for why: three guards shell out to `git ls-files` and errored
+      # with FileNotFoundError, on a runtime image that has no reason to carry a
+      # VCS. Building a target keeps the shipped image unchanged.
+      target: gate
+    image: platform-api:gate
+    working_dir: /repo/ai-svc
+    volumes:
+      - ..:/repo:ro
+      # Named explicitly because a junction/symlink is invisible through the parent
+      # mount — see the header. Override with PLATFORM_WORKBOOK_DIR when the licensed
+      # workbooks live outside the tree.
+      - ${PLATFORM_WORKBOOK_DIR:-../testdata}:/repo/testdata:ro
+      # THE ONE WRITABLE PATH INSIDE A READ-ONLY TREE, and it is deliberately a
+      # bind rather than a tmpfs.
+      #
+      # `phpp/build.py` writes to `REPO_ROOT / "build"` — a fixed constant, no
+      # environment variable (checked, not assumed), so the only way the gate can
+      # produce the artefact four of its own `slow` tests read is to make that
+      # one directory writable.
+      #
+      # A tmpfs was the first attempt and it was worse than the problem: it HIDES
+      # an artefact the developer's tree already has, so a machine that had paid
+      # the 73 s once would pay it again on every run. A bind reuses it — but only
+      # when its manifest says it is what a build would write now (see the
+      # command) — and a machine without it writes it there for next time, which
+      # is exactly where `python -m phpp.build` would have put it anyway.
+      # `build/` is gitignored, so nothing enters the tree that was not going to.
+      #
+      # On a Linux host the container's uid 10001 must be able to write to it;
+      # Docker Desktop's bind mounts on Windows and macOS are permissive.
+      - ../ai-svc/phpp-graph/build:/repo/ai-svc/phpp-graph/build
+    environment:
+      # The models are in the image, not the tree — see the header.
+      FASTEMBED_CACHE_PATH: /srv/data/knowledge/.fastembed_cache
+      HF_HOME: /srv/data/knowledge/.fastembed_cache
+      # `/repo` is read-only; without this Python retries a .pyc write per import.
+      PYTHONDONTWRITEBYTECODE: "1"
+      # AKTUELL is required. Only identified tests for absent optional workbooks
+      # may skip; every other skipped `slow` test fails this gate.
+      PLATFORM_REQUIRE_REAL_WORKBOOKS: "1"
+      # Required and optional slow-suite workbooks use the same mounted directory. Without
+      # this, the Variants books resolve under /repo/testdata/phpp but Flora
+      # falls back to /repo/data and cannot follow PLATFORM_WORKBOOK_DIR.
+      PLATFORM_PHPP_WORKBOOK_DIR: /repo/testdata/phpp
+      # The compact-graph parity suite reads a compiled payload too. Reuse the
+      # artefact the gate just built instead of depending on an ignored cache at
+      # data/phpp_graphs that a clean checkout does not contain.
+      PLATFORM_PHPP_GRAPHS_DIR: /repo/ai-svc/phpp-graph/build
+      # THE GATE IS HERMETIC, AND THIS IS THE LINE THAT MAKES IT SO.
+      #
+      # `/repo` is the developer's working tree, and it contains `ai-svc/.env` —
+      # their machine's settings, loaded by `app/settings.py` on import. Measured
+      # 2026-09-01: that file carried an `PLATFORM_PHPP_SOFFICE_BIN` pointing at
+      # `C:/Program Files/LibreOffice/program/soffice.exe`, written while fixing
+      # the recalc lane on Windows. This Linux container read it and every
+      # LibreOffice call died — **17 of an 18-failure run, from one variable**,
+      # and it read exactly like a real regression in the recalc lane.
+      #
+      # Not `PLATFORM_PHPP_SOFFICE_BIN: soffice`, which would fix that one variable and
+      # leave `DEEPSEEK_API_KEY`, `PLATFORM_DB_PATH`, `PLATFORM_SWEEP_DIR` and every future
+      # one able to do it again. A gate that inherits a laptop is not a gate.
+      PLATFORM_IGNORE_DOTENV: "1"
+    # The full gate currently uses two workers for its parallel phase. Four
+    # workers OOM-killed an xdist worker at 75% on 2026-09-25; a three-worker
+    # run completed on 2026-09-26 (sampled peak 10.65 GiB), but after grouping
+    # the real-workbook KPI cases a later three-worker run was intentionally
+    # stopped at 40% as memory approached this 12 GiB cgroup (peak 11.96 GiB).
+    # Pytest had reported no failure and cgroup OOM counters were zero. The
+    # implicated focused modules passed 36/36 with two workers in 6:18 (about
+    # 5.8 GiB peak). Keep two until the full current-head run measures safe
+    # headroom; the production session has a different loaded-service shape.
+    mem_limit: 12g
+    # The image's HEALTHCHECK curls /ready. No server runs here, so it would report
+    # unhealthy forever and mean nothing.
+    healthcheck:
+      disable: true
+    # Run cheap deploy/environment guards first, then `serial_perf` without xdist,
+    # grouped non-retrieval cases in one fresh process, and the broad offline suite
+    # with two xdist workers. Every phase uses -x and writes JUnit; longer phases use
+    # -v for per-test progress. This keeps the real wall/CPU budgets while preventing
+    # unrelated LibreOffice recalcs from changing their measurements.
+    #
+    # RETRIEVAL IS NOT A GATE PHASE. The 109-query retrieval evaluation is ~36 minutes —
+    # roughly half the gate's wall clock — and most merges touch neither the corpus nor
+    # the retrieval code. It runs in its OWN lane instead: `.github/workflows/
+    # retrieval-nightly.yml` (on every dev push that changes the corpus/index/retrieval
+    # code) and on demand with `pytest tests/test_retrieval_gate.py -m ""
+    # -s`. A change that could move recall must run that lane; this gate no longer pays
+    # for it on every run. (The 2026-09-26 figure of 2:10:57 for the parallel run
+    # INCLUDED that retrieval pass; without it the gate is ~36 min shorter.)
+    #
+    # The isolated group phase preserves sharing for KPI breakdown, which compiles
+    # licensed workbooks into a process-local cache. The broad phase retains
+    # --dist=loadgroup for future groups.
+    # `-p no:cacheprovider` because /repo is read-only.
+    #
+    # THE COMPILED GRAPH IS A PREREQUISITE NOTHING USED TO STATE. Four `slow`
+    # tests read `ai-svc/phpp-graph/build/compiled_graph.json.gz`, which is
+    # gitignored — so a fresh checkout does not have it and those four ERRORED,
+    # inside the floor of noise a reader had to diff against a remembered list
+    # before a real regression was visible. It takes ~73 s to build and it reads
+    # `testdata/`, which is already mounted above.
+    #
+    # EXISTING IS NOT THE SAME AS CURRENT. Until 2026-10-01 this step ran only
+    # `if [ ! -f compiled_graph.json.gz ]`, and the bind above is the host's own
+    # directory: a checkout that held a graph compiled on 2026-08-13 (13,362,547
+    # bytes; a fresh build is 13,537,610, from a `phpp/` last changed 2026-09-28)
+    # had every gate since then measure a model the code could no longer produce.
+    # `--if-stale` reuses the artefacts only when `build/build_manifest.json`
+    # matches the current `phpp/` source, workbook, parser version and build
+    # schema, and records each artefact's sha256; anything else rebuilds both
+    # (`phpp/build_manifest.py`). It runs unconditionally, and
+    # `test_the_gate_never_reuses_a_compiled_graph_it_has_not_checked` keeps it so.
+    # If the build fails, stop here. The four tests that depend on this artefact
+    # cannot pass, and running the rest of the suite would delay the useful error.
+    command: >
+      sh -c '
+      set -e;
+      mkdir -p /repo/ai-svc/phpp-graph/build/gate-reports;
+      rm -f /repo/ai-svc/phpp-graph/build/gate-reports/preflight.xml /repo/ai-svc/phpp-graph/build/gate-reports/serial.xml /repo/ai-svc/phpp-graph/build/gate-reports/grouped.xml /repo/ai-svc/phpp-graph/build/gate-reports/offline.xml;
+      echo "gate: running fast deploy/environment preflight; JUnit report: phpp-graph/build/gate-reports/preflight.xml";
+      python -m pytest -q -x -p no:cacheprovider -o junit_logging=all --junitxml=/repo/ai-svc/phpp-graph/build/gate-reports/preflight.xml tests/test_infra_deploy_guards.py;
+      echo "gate: checking the compiled reference graph against its manifest (a rebuild is ~73 s and needs testdata/)";
+      (cd /repo/ai-svc/phpp-graph && python -m phpp.build --if-stale);
+      echo "gate: running isolated performance guards; JUnit report: phpp-graph/build/gate-reports/serial.xml";
+      python -m pytest -q -x -m "serial_perf" -p no:cacheprovider -o junit_logging=all --junitxml=/repo/ai-svc/phpp-graph/build/gate-reports/serial.xml;
+      echo "gate: running grouped non-retrieval checks in an isolated process; JUnit report: phpp-graph/build/gate-reports/grouped.xml";
+      python -m pytest -v -x -m "xdist_group and not retrieval_eval and not serial_perf and not agent_eval and not jev_live" -p no:cacheprovider -o junit_logging=all --junitxml=/repo/ai-svc/phpp-graph/build/gate-reports/grouped.xml;
+      echo "gate: retrieval eval runs in its own lane, NOT here — see retrieval-nightly.yml or run it on demand against tests/test_retrieval_gate.py";
+      echo "gate: running the broad offline suite with two xdist workers (retrieval excluded); JUnit report: phpp-graph/build/gate-reports/offline.xml";
+      exec python -m pytest -v -x -m "not serial_perf and not agent_eval and not jev_live and not xdist_group and not retrieval_eval" -n 2 --dist=loadgroup -p no:cacheprovider -o junit_logging=all --junitxml=/repo/ai-svc/phpp-graph/build/gate-reports/offline.xml'

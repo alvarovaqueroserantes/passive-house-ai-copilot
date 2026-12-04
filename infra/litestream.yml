@@ -1,0 +1,54 @@
+# Litestream — continuous replication of the database to Backblaze B2 (P6.2).
+#
+# WHAT IT CHANGES. `backup.py` takes a snapshot nightly and pushes it off-site,
+# so the recovery point objective is up to 24 hours: a disk lost at 23:00 loses a
+# day of conversations, uploads and job history. Litestream ships the WAL frames
+# as they are written, which takes that to roughly one second.
+#
+# IT DOES NOT REPLACE THE SNAPSHOT, and the two are deliberately kept. A snapshot
+# is a whole file somebody can copy, inspect and restore with `cp`; a replica is
+# a stream that needs Litestream to read it back. The nightly pass also carries
+# the UPLOADS, which Litestream does not: it replicates one SQLite database, and
+# the customers' workbooks are files on a different volume. `restore_drill.py`
+# keeps testing the snapshot path.
+#
+# NEVER TWO REPLICATORS ON ONE REPLICA. A second Litestream process writing the
+# same bucket path corrupts the generation sequence, and a dev stack pointed at
+# production's path is exactly how that happens. The dev stack gets its own
+# `LITESTREAM_PATH` or no replication at all; `infra/.env.dev.example` says so.
+#
+# THE KEY MUST BE ABLE TO DELETE. Litestream enforces its own retention by
+# removing superseded snapshots and LTX files; a write-only application key makes
+# every sweep fail and the bucket grows without bound. This is the one place in
+# this repository where a write-only credential is WRONG — `backup-push.sh`'s
+# rclone token is scoped write-only on purpose, and for the opposite reason.
+
+dbs:
+  # The same path the backend's own settings resolve to inside its container:
+  # `app_data` is mounted at /srv/data in both, so this file names what the
+  # application writes rather than a copy of it.
+  - path: /srv/data/arx.sqlite3
+    replica:
+      type: s3
+      bucket: ${LITESTREAM_BUCKET}
+      # One prefix per stack. `platform-prod` here; a dev stack that ever replicates
+      # must set its own, because two writers on one prefix is the corruption
+      # case above.
+      path: ${LITESTREAM_PATH:-platform-prod}
+      # B2's S3-compatible endpoint. The region is part of the hostname and must
+      # match the bucket's own — `s3.eu-central-003.backblazeb2.com` for a bucket
+      # created in EU Central, and the console shows it as the bucket's Endpoint.
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: ${LITESTREAM_REGION}
+      access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+      secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+
+# RETENTION ABOVE THE 24 h DEFAULT, and the reason is what a backup is for. The
+# default keeps one day, which recovers a disk failure and nothing else: the
+# failure this platform is more likely to meet is a bad write noticed on Monday
+# about something that happened on Friday. 168 h is seven days, which is the same
+# window `backup.py` keeps its snapshots for, so the two agree about how far back
+# "recoverable" reaches.
+snapshot:
+  interval: 24h
+  retention: 168h

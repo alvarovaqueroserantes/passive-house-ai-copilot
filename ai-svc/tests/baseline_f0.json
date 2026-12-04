@@ -1,0 +1,228 @@
+{
+  "catalogue_fingerprint": "16782b881478ff05",
+  "evidence_lanes": [
+    "causal_analysis",
+    "corpus",
+    "derived",
+    "exact_recalc",
+    "file_graph",
+    "project_context",
+    "reference_data",
+    "supplied_doc",
+    "web"
+  ],
+  "prompt_fingerprint": "934598cc2caf99f1",
+  "prompt_section_count": 23,
+  "prompt_sections": {
+    "arx:brevity": {
+      "order": 220,
+      "requires": [],
+      "text": "f8294440465b"
+    },
+    "arx:citation-establishes": {
+      "order": 170,
+      "requires": [],
+      "text": "cab9200d1a7f"
+    },
+    "arx:citation-grammar": {
+      "order": 160,
+      "requires": [],
+      "text": "4d4c43ff91dc"
+    },
+    "arx:disclaimer": {
+      "order": 900,
+      "requires": [
+        "read_file"
+      ],
+      "text": "26402e9ca709"
+    },
+    "arx:disclaimer-knowledge": {
+      "order": 901,
+      "requires": [],
+      "text": "124cce000c92"
+    },
+    "arx:exact-quantities": {
+      "order": 105,
+      "requires": [],
+      "text": "3601b30be153"
+    },
+    "arx:language": {
+      "order": 230,
+      "requires": [],
+      "text": "d6a0eec3ffe1"
+    },
+    "arx:material-result": {
+      "order": 250,
+      "requires": [],
+      "text": "d350245d2685"
+    },
+    "arx:name-the-source": {
+      "order": 150,
+      "requires": [],
+      "text": "122b37250d49"
+    },
+    "arx:no-invented-numbers": {
+      "order": 100,
+      "requires": [],
+      "text": "0347a3c0942c"
+    },
+    "arx:no-offers": {
+      "order": 190,
+      "requires": [],
+      "text": "35016417e111"
+    },
+    "arx:standard-from-corpus": {
+      "order": 130,
+      "requires": [
+        "search_knowledge"
+      ],
+      "text": "df49c3241ea4"
+    },
+    "arx:two-brains": {
+      "order": 0,
+      "requires": [],
+      "text": "e0c901fa6c77"
+    },
+    "arx:untrusted-content": {
+      "order": 240,
+      "requires": [],
+      "text": "94dc73c693ee"
+    },
+    "arx:verdict-beside-value": {
+      "order": 180,
+      "requires": [],
+      "text": "fe26efdc1a44"
+    },
+    "tool:evaluate_change": {
+      "order": 110,
+      "requires": [
+        "evaluate_change"
+      ],
+      "text": "f6f5669a5cd9"
+    },
+    "tool:find_levers": {
+      "order": 200,
+      "requires": [
+        "find_levers"
+      ],
+      "text": "8a9763f08195"
+    },
+    "tool:find_tools": {
+      "order": 215,
+      "requires": [
+        "find_tools"
+      ],
+      "text": "1be31ee3ac16"
+    },
+    "tool:lookup_reference_data": {
+      "order": 140,
+      "requires": [
+        "lookup_reference_data"
+      ],
+      "text": "25803f16291a"
+    },
+    "tool:read_file": {
+      "order": 210,
+      "requires": [
+        "read_file"
+      ],
+      "text": "a2b65a7a137b"
+    },
+    "tool:save_web_knowledge": {
+      "order": 146,
+      "requires": [
+        "save_web_knowledge"
+      ],
+      "text": "34214e14938f"
+    },
+    "tool:search_agent_knowledge": {
+      "order": 145,
+      "requires": [
+        "search_agent_knowledge"
+      ],
+      "text": "421e0cabcaaa"
+    },
+    "tool:trace_impact": {
+      "order": 120,
+      "requires": [
+        "trace_impact"
+      ],
+      "text": "62cf4f938d32"
+    }
+  },
+  "tool_cost_classes": {
+    "anchor_quantity": "cheap",
+    "audit_file": "scan",
+    "change_plan": "cheap",
+    "check_compliance": "cheap",
+    "compare_files": "compile",
+    "evaluate_change": "recalc",
+    "explain_number": "cheap",
+    "export_answer": "cheap",
+    "find_cells": "cheap",
+    "find_levers": "cheap",
+    "get_node_neighbors": "cheap",
+    "get_thermal_bridge_data": "cheap",
+    "inspect_thermal_bridges": "cheap",
+    "kpi_breakdown": "cheap",
+    "list_component_options": "cheap",
+    "locate_concept": "cheap",
+    "lookup_reference_data": "cheap",
+    "propose_change": "recalc",
+    "query_passivhaus_metric": "cheap",
+    "read_file": "cheap",
+    "read_result": "cheap",
+    "remember": "cheap",
+    "review_certification_submission": "compile",
+    "save_web_knowledge": "cheap",
+    "search_agent_knowledge": "cheap",
+    "search_design": "cheap",
+    "search_knowledge": "cheap",
+    "search_nodes": "cheap",
+    "start_research_mission": "cheap",
+    "sweep_changes": "sweep",
+    "trace_cell": "cheap",
+    "trace_impact": "cheap",
+    "web_open": "cheap",
+    "web_research": "cheap",
+    "web_search": "cheap"
+  },
+  "tool_count": 35,
+  "tools": {
+    "anchor_quantity": "4b18b5838720",
+    "audit_file": "6528d9b1e43e",
+    "change_plan": "1f6aede1048c",
+    "check_compliance": "d6896a7f70c4",
+    "compare_files": "ac1399f02458",
+    "evaluate_change": "8fc5b598666c",
+    "explain_number": "d820f3bac564",
+    "export_answer": "b32721d7e246",
+    "find_cells": "f30f25200e5b",
+    "find_levers": "544591fd35e6",
+    "get_node_neighbors": "a432eb017b98",
+    "get_thermal_bridge_data": "68373b78ad62",
+    "inspect_thermal_bridges": "eb0420b7121f",
+    "kpi_breakdown": "3a6d65592dbc",
+    "list_component_options": "1376ea3953f3",
+    "locate_concept": "d02adc26347d",
+    "lookup_reference_data": "c563964df534",
+    "propose_change": "9348b5b585c9",
+    "query_passivhaus_metric": "4fdb146cbbcb",
+    "read_file": "7610e770593a",
+    "read_result": "a8b37c18b27e",
+    "remember": "f43795cb4b19",
+    "review_certification_submission": "0c9c7107503f",
+    "save_web_knowledge": "8f1ac610fae6",
+    "search_agent_knowledge": "0840b7e646e6",
+    "search_design": "81c8df01a4d7",
+    "search_knowledge": "e28ade420b26",
+    "search_nodes": "5cc705ae6232",
+    "start_research_mission": "7f86af007958",
+    "sweep_changes": "c59d89c6f33b",
+    "trace_cell": "f557bf4ff10d",
+    "trace_impact": "82e9443d376a",
+    "web_open": "d5016a82fdb0",
+    "web_research": "22f6e9fc53b1",
+    "web_search": "750f91c6eb94"
+  }
+}

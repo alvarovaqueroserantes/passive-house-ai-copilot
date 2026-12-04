@@ -1,0 +1,1064 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Tailwind v4 needs the dark variant declared explicitly. The theme class lands
+   on <html> before hydration (layout.tsx), so `dark:` utilities resolve against
+   :root.dark exactly like the token blocks below do.
+
+   `:where()`, not `:is()`, and it fixes two things.
+
+   SPECIFICITY. `:is(.dark *)` carries the weight of its argument — (0,1,0) —
+   so every `dark:` utility outranked its own base utility, and a caller's own
+   class could not override one without inventing extra specificity. `:where()`
+   is always (0,0,0), so the cascade is decided by source order, which is where
+   Tailwind already puts variants after the utilities they vary. Nothing wins by
+   accident any more.
+
+   AND THE ROOT ITSELF. `.dark *` matches only DESCENDANTS of the element
+   carrying the class — and the class is on `<html>`. A `dark:` utility written
+   on `<html>` therefore matched nothing at all. `(.dark, .dark *)` covers the
+   element and its subtree, which is what "dark mode is on" means.
+
+   AND THE HONEST CAVEAT, because the next reader will otherwise assume this was
+   load-bearing: **nothing in `web/src` uses a `dark:` utility.** Grepped — zero,
+   across every component. The dark theme is done at `:root.dark` by redefining
+   the tokens, which is why every component inherits it without asking. So this
+   declaration is a LATENT contract: it decides how the first `dark:` utility
+   anyone writes will behave, and both problems above are fixed before that
+   happens rather than after.
+
+   A before/after of 189 elements' computed colours reported zero differences,
+   and that measurement is worth exactly nothing here — with no `dark:` utility
+   emitted there was nothing that could have differed. It is recorded as a
+   non-result on purpose: a check that cannot reach what it guards looks
+   identical to one that passes. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  ═══════════════════════════════════════════════════════════════════════════
+  Platform design tokens — three layers, in this order.
+
+    1. BASE       the raw ramps. Two hues only: brand blue and a blue-tinted
+                  neutral, both at H=264 in OKLCH. Neutrals are desaturated
+                  blues, not greys — that is what gives the product an identity
+                  instead of a default theme.
+    2. SEMANTIC   what a colour is FOR. Components read these, never the ramp.
+    3. COMPAT     the --col-* / --lane-* names the existing components already
+                  use, re-pointed at layer 2. Nothing breaks while the migration
+                  runs file by file; delete an alias only when its last caller
+                  is gone.
+
+  Every value here was generated in OKLCH at H=264 and its contrast verified by
+  calculation, not by eye. The measurements that forced the changes:
+
+    --col-text-muted  #9ca3af  2.54:1 on white   — FAILED 4.5:1 (WCAG 1.4.3)
+                      #64748b  3.93:1 on dark    — FAILED
+    --col-border      #e5e7eb  1.24:1 on white   — FAILED 3:1 for CONTROLS
+                                                    (WCAG 1.4.11)
+  The border failure is why there are now TWO border tokens. WCAG 1.4.11 governs
+  interface components — a field's edge, a button's outline, a checkbox's state —
+  and not a decorative rule between two rows. One token served both, so either
+  the divider shouted or the control failed. It failed.
+
+  RULE, unchanged and now enforceable: no hex, no rgba(), no raw px spacing and
+  no loose font-size in a component file. Everything through a token.
+  ═══════════════════════════════════════════════════════════════════════════
+*/
+
+/* ── Layer 1 — base ramps ─────────────────────────────────────────────────── */
+:root {
+  /* Brand blue. H=264 sits between the product's own #2563EB (262.9°) and the
+     reference the design follows (266.6°) — under four degrees apart, so this
+     is the existing hue with the scale it never had. */
+  --blue-50:   #F3F7FF;   /* oklch(0.976 0.012 264) */
+  --blue-100:  #E3EDFF;   /* oklch(0.945 0.030 264) */
+  --blue-200:  #C8DDFF;   /* oklch(0.895 0.060 264) */
+  --blue-300:  #A6C7FF;   /* oklch(0.830 0.100 264) */
+  --blue-400:  #6FA0FF;   /* oklch(0.720 0.165 264) */
+  --blue-500:  #4982FF;   /* oklch(0.640 0.205 264) — 3.55:1 on white */
+  --blue-600:  #2C65F5;   /* oklch(0.560 0.225 264) — 4.90:1 on white */
+  --blue-700:  #2052D3;   /* oklch(0.492 0.205 264) — 6.54:1 */
+  --blue-800:  #1B43A9;   /* oklch(0.425 0.170 264) — 8.67:1 */
+  --blue-900:  #193882;   /* oklch(0.365 0.130 264) — 10.88:1 */
+  --blue-950:  #0E2150;   /* oklch(0.265 0.090 264) — 15.53:1 */
+
+  /* Neutrals: same hue, chroma 0.004→0.028. */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #F9FAFD;
+  --neutral-100: #F2F4F8;
+  --neutral-200: #E5E8EE;
+  --neutral-300: #D3D7DF;
+  --neutral-400: #A6ABB5;
+  --neutral-500: #848994;  /* 3.51:1 — large text or non-text only */
+  --neutral-600: #666C78;  /* 5.27:1 — the muted text token */
+  --neutral-700: #4A505C;  /* 8.10:1 */
+  --neutral-800: #2C323F;  /* 12.84:1 */
+  --neutral-900: #181E2B;  /* 16.67:1 */
+  --neutral-950: #0A101D;  /* 19.01:1 */
+}
+
+/* ── Layer 2 — semantic, light ────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  /* Surfaces. Elevation is signalled by THREE things together — a value step, a
+     border where it earns its place, and a shadow. The old palette had none of
+     the three, which is the whole reason the product read as flat. Adjacent
+     surfaces sit around 1.05:1 in every design system and that is fine; what is
+     not fine is 1.05:1 with no border and no shadow either. */
+  --surface:          var(--neutral-0);
+  --surface-raised:   var(--neutral-50);
+  --surface-sunken:   var(--neutral-100);
+  --surface-overlay:  var(--neutral-0);
+
+  /* Two borders, deliberately. See the header. */
+  --border-subtle:    var(--neutral-200);  /* hairline between rows */
+  --border:           var(--neutral-300);  /* card and panel edges */
+  --border-control:   #90959F;             /* 3.01:1 — inputs, buttons, checkboxes */
+
+  --text:             var(--neutral-900);  /* 16.67:1 */
+  --text-secondary:   var(--neutral-700);  /*  8.10:1 */
+  --text-muted:       var(--neutral-600);  /*  5.27:1 — was 2.54:1 */
+  --text-inverse:     var(--neutral-0);
+
+  /* Accent splits in two because one value cannot do both jobs across themes:
+       --accent        text, icons and borders drawn ON a surface
+       --accent-solid  the fill of a filled button, with --on-accent on top
+     In light they coincide; in dark they must not (a #5C91FF fill carries white
+     text at only 3.02:1). */
+  /* BLUE-700, not 600, and the reason is measured rather than aesthetic.
+     `blue-600` is 4.90:1 on white — a pass — but this token is text, and text
+     lands on TINTED surfaces too. On `--status-fail-bg` (#fef2f2, the pale red
+     of a failing KPI row) the coordinate buttons came out at **4.47:1**, under
+     the 4.5:1 AA minimum for 13px. Found by `tests/a11y.spec.ts`, which is the
+     first thing in this repository able to see it: no component test can,
+     because the failure is between a component and the row it sits in.
+     `blue-700` measures 6.54:1 on white and 5.98:1 on that row, and clears AA on
+     every status tint (warn 6.31, pass 6.25, accent-subtle 6.01).
+     `--accent-solid` stays 600: it is a FILL carrying white text at 4.90:1, and
+     darkening it would change the product's buttons for no contrast gain. */
+  --accent:           var(--blue-700);
+  --accent-hover:     var(--blue-800);
+  --accent-active:    var(--blue-800);
+  --accent-solid:     var(--blue-600);     /* white on it: 4.90:1 */
+  --accent-solid-hover: var(--blue-700);
+  --on-accent:        var(--neutral-0);
+  --accent-subtle:    var(--blue-50);
+  --accent-muted:     var(--blue-100);
+  --accent-border:    var(--blue-200);
+  --ring:             var(--blue-600);     /* 4.90:1 vs surface */
+
+  /* Status. Unchanged: the old values already passed 4.5:1 in both themes, and
+     a semantic colour that works is not a colour to redesign. */
+  --status-pass:           #15803d;
+  --status-pass-bg:        #f0fdf4;
+  --status-pass-border:    #bbf7d0;
+  --status-warn:           #b45309;
+  --status-warn-bg:        #fffbeb;
+  --status-warn-border:    #fde68a;
+  --status-fail:           #b91c1c;
+  --status-fail-bg:        #fef2f2;
+  --status-fail-border:    #fecaca;
+  --status-unknown:        #6b7280;
+  --status-unknown-bg:     var(--neutral-50);
+  --status-unknown-border: var(--neutral-200);
+
+  /* Evidence lanes. Muted, never semantic — they say WHERE a number came from,
+     and the badge always carries a text label as well (WCAG 1.4.1).
+     Every foreground is measured against ITS OWN background, because that is
+     the only pairing these two ever appear in. All six, 2026-09-09:
+       file-exact  6.16   file-graph  5.62   computed  5.15
+       corpus      5.20   reference   5.25   supplied  4.84
+     Two of them used not to clear AA — file-graph at 3.99 and computed at 3.54
+     on 11px badge text — and `tests/a11y.spec.ts` is what found them. */
+  --lane-file-exact:    #1d4ed8;
+  --lane-file-exact-bg: #eff6ff;
+  --lane-file-graph:    #4f46e5;
+  --lane-file-graph-bg: #eef2ff;
+  --lane-computed:      #0e7490;
+  --lane-computed-bg:   #ecfeff;
+  --lane-corpus:        #7c3aed;
+  --lane-corpus-bg:     #f5f3ff;
+  --lane-corpus-border: #ddd6fe;
+  --lane-reference:     #0f766e;
+  --lane-reference-bg:  #f0fdfa;
+  --lane-supplied:      #b45309;   /* amber — user-supplied, NOT BODYE-authoritative */
+  --lane-supplied-bg:   #fffbeb;
+  --lane-web:           #0369a1;
+  --lane-web-bg:        #f0f9ff;
+  --lane-context:       #a16207;
+  --lane-context-bg:    #fefce8;
+  /* Stone, and deliberately not a hue of its own: a causal estimate is the one
+     lane that is NOT a measurement, so it must not compete for authority with
+     the seven that are. The label reads "estimate" (`DOC 07 §7`). */
+  --lane-estimate:      #57534e;
+  --lane-estimate-bg:   #fafaf9;
+
+  /* Graph canvas — always dark, in both themes, scoped to that surface. */
+  --graph-bg:      #0C1019;
+  --graph-node:    #161C26;
+  --graph-border:  #272E3B;
+  --graph-text:    #EDF0F6;
+  --graph-muted:   #8C929F;
+  --graph-accent:  var(--blue-400);
+  --graph-pass:    #22c55e;
+  --graph-fail:    #f87171;
+
+  /* Overlay chrome. Named for what they ARE, not for a colour. */
+  --scrim: color-mix(in oklab, var(--neutral-950) 38%, transparent);
+
+  /* Elevation. The signal that was missing entirely. */
+  --shadow-xs:     0 1px 2px 0 color-mix(in oklab, var(--neutral-950) 5%, transparent);
+  --shadow-sm:     0 1px 3px 0 color-mix(in oklab, var(--neutral-950) 7%, transparent),
+                   0 1px 2px -1px color-mix(in oklab, var(--neutral-950) 6%, transparent);
+  --shadow-md:     0 4px 12px -2px color-mix(in oklab, var(--neutral-950) 8%, transparent),
+                   0 2px 4px -2px color-mix(in oklab, var(--neutral-950) 5%, transparent);
+  --shadow-lg:     0 12px 32px -8px color-mix(in oklab, var(--neutral-950) 14%, transparent),
+                   0 4px 8px -4px color-mix(in oklab, var(--neutral-950) 6%, transparent);
+  --shadow-drawer:  4px 0 24px color-mix(in oklab, var(--neutral-950) 18%, transparent);
+  --shadow-panel:  -4px 0 12px color-mix(in oklab, var(--neutral-950) 6%, transparent);
+  --shadow-control: var(--shadow-xs);
+}
+
+/* ── Layer 2 — semantic, dark ─────────────────────────────────────────────── */
+:root.dark {
+  /* Tells the browser to theme scrollbars, native selects and form controls.
+     Its absence is why the dark theme kept light-coloured native chrome. */
+  color-scheme: dark;
+
+  --surface:          #0C1019;
+  --surface-raised:   #161C26;   /* 1.11:1 — plus border and shadow */
+  --surface-sunken:   #060A13;
+  --surface-overlay:  #121721;
+
+  --border-subtle:    #1D232E;
+  --border:           #272E3B;
+  --border-control:   #59606E;   /* 3.01:1 on --surface */
+
+  --text:             #EDF0F6;   /* 16.67:1 */
+  --text-secondary:   #B5BBC5;   /*  9.86:1 */
+  --text-muted:       #8C929F;   /*  6.09:1 — was 3.93:1 */
+  --text-inverse:     #060A13;
+
+  --accent:           #5C91FF;   /* 6.30:1 as text/icon/border on --surface */
+  --accent-hover:     #79AAFF;   /* 8.16:1 */
+  --accent-active:    var(--blue-300);
+  --accent-solid:     var(--blue-600);  /* white on it 4.90:1; vs surface 3.88:1 */
+  --accent-solid-hover: var(--blue-500);
+  --on-accent:        var(--neutral-0);
+  --accent-subtle:    color-mix(in oklab, var(--blue-500) 14%, transparent);
+  --accent-muted:     color-mix(in oklab, var(--blue-500) 22%, transparent);
+  --accent-border:    var(--blue-800);
+  --ring:             var(--blue-400);  /* 7.38:1 vs surface */
+
+  --status-pass:           #4ade80;
+  --status-pass-bg:        color-mix(in oklab, #22c55e 12%, transparent);
+  --status-pass-border:    #166534;
+  --status-warn:           #fbbf24;
+  --status-warn-bg:        color-mix(in oklab, #f59e0b 12%, transparent);
+  --status-warn-border:    #92400e;
+  --status-fail:           #f87171;
+  --status-fail-bg:        color-mix(in oklab, #ef4444 12%, transparent);
+  --status-fail-border:    #991b1b;
+  --status-unknown:        #94a3b8;
+  --status-unknown-bg:     var(--surface-raised);
+  --status-unknown-border: var(--border);
+
+  --lane-file-exact:    #60a5fa;
+  --lane-file-exact-bg: color-mix(in oklab, #3b82f6 14%, transparent);
+  --lane-file-graph:    #818cf8;
+  --lane-file-graph-bg: color-mix(in oklab, #6366f1 14%, transparent);
+  --lane-computed:      #22d3ee;
+  --lane-computed-bg:   color-mix(in oklab, #22d3ee 12%, transparent);
+  --lane-corpus:        #c084fc;
+  --lane-corpus-bg:     color-mix(in oklab, #a855f7 14%, transparent);
+  --lane-corpus-border: #7e22ce;
+  --lane-reference:     #2dd4bf;
+  --lane-reference-bg:  color-mix(in oklab, #14b8a6 13%, transparent);
+  --lane-supplied:      #fbbf24;
+  --lane-supplied-bg:   color-mix(in oklab, #f59e0b 12%, transparent);
+  --lane-web:           #38bdf8;
+  --lane-web-bg:        color-mix(in oklab, #0ea5e9 12%, transparent);
+  --lane-context:       #facc15;
+  --lane-context-bg:    color-mix(in oklab, #eab308 12%, transparent);
+  --lane-estimate:      #a8a29e;
+  --lane-estimate-bg:   color-mix(in oklab, #78716c 14%, transparent);
+
+  --scrim: color-mix(in oklab, #020617 62%, transparent);
+
+  --shadow-xs:     0 1px 2px 0 color-mix(in oklab, #000 40%, transparent);
+  --shadow-sm:     0 1px 3px 0 color-mix(in oklab, #000 45%, transparent);
+  --shadow-md:     0 4px 12px -2px color-mix(in oklab, #000 50%, transparent);
+  --shadow-lg:     0 12px 32px -8px color-mix(in oklab, #000 60%, transparent);
+  --shadow-drawer:  4px 0 24px color-mix(in oklab, #000 50%, transparent);
+  --shadow-panel:  -4px 0 12px color-mix(in oklab, #000 40%, transparent);
+  --shadow-control: var(--shadow-xs);
+}
+
+/* ── Layer 2 — scale tokens (theme-independent) ───────────────────────────── */
+:root {
+  /* Type scale. Replaces the 16 distinct font sizes measured on ONE screen —
+     10.4 / 10.88 / 11.52 / 11.84 / 12 / 12.16 / 12.48 / 13.12 / 13.28 / 13.6 /
+     14.08 / 14.4 / 14.72 / 15.2 / 16 / 22.4 px. The fractional ones are nested
+     `em` compounding, which is why they are absolute here. */
+  --fs-2xs:  0.6875rem;  /* 11px */
+  --fs-xs:   0.75rem;    /* 12px */
+  --fs-sm:   0.8125rem;  /* 13px */
+  --fs-base: 0.875rem;   /* 14px — interface default */
+  --fs-md:   1rem;       /* 16px — prose, and the mobile input minimum */
+  --fs-lg:   1.125rem;   /* 18px */
+  --fs-xl:   1.375rem;   /* 22px */
+  --fs-2xl:  1.75rem;    /* 28px */
+
+  --leading-tight: 1.25;
+  --leading-ui:    1.45;
+  --leading-prose: 1.65;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+               "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono-stack), ui-monospace, "Cascadia Code",
+               "Fira Code", Consolas, monospace;
+
+  /* Spacing, base 4. Replaces 26 distinct paddings and 6 distinct gaps
+     (4 / 4.8 / 5.6 / 6 / 8 / 12 px — no rhythm at all). */
+  --space-0:  0;
+  --space-1:  0.125rem;  /*  2px */
+  --space-2:  0.25rem;   /*  4px */
+  --space-3:  0.375rem;  /*  6px */
+  --space-4:  0.5rem;    /*  8px */
+  --space-5:  0.75rem;   /* 12px */
+  --space-6:  1rem;      /* 16px */
+  --space-7:  1.25rem;   /* 20px */
+  --space-8:  1.5rem;    /* 24px */
+  --space-9:  2rem;      /* 32px */
+  --space-10: 2.5rem;    /* 40px */
+  --space-11: 3rem;      /* 48px */
+  --space-12: 4rem;      /* 64px */
+
+  /* Radii. Replaces 4 / 5 / 6 / 8 px / 50% / 999px, where the 5px appeared 24
+     times on one screen without anyone choosing it. */
+  --radius-sm:   0.375rem;  /*  6px */
+  --radius-md:   0.5rem;    /*  8px */
+  --radius-lg:   0.75rem;   /* 12px */
+  --radius-xl:   1rem;      /* 16px */
+  --radius-full: 9999px;
+  --radius: var(--radius-md);
+
+  /* The floor for anything a thumb has to hit. 54 controls measured below it on
+     a single 390px screen. */
+  --tap-target: 2.75rem;   /* 44px */
+
+  /* ── The two widths, and the rule that separates them ─────────────────────
+     CAP THE TEXT, NEVER THE CONTAINER. That distinction is the whole reason
+     these are two tokens and not one.
+
+     `--measure` is for PROSE, and it does not get wider because the monitor
+     did. the platform's 768 was never the defect: widening the densest, most
+     number-bearing text in the product to fill a 1920px screen would roughly
+     double its line length. The empty space was the defect, and it is a
+     different problem with a different fix — see `--lane-max`.
+
+     `--lane-max` is for the COLUMN the prose sits in — tool cards, the evidence
+     table, the KPI table, the plan card, the trajectory. Those are not prose;
+     a table constrained to a reading measure is a table with a scrollbar it
+     did not need.
+
+     `--measure` is in `ch`, not `rem`, so it tracks a font-size change and the
+     ES/EN switch for free: `ch` is the advance width of "0" in the element's
+     own computed font.
+
+     BUT A `ch` IS NOT A CHARACTER, and the number was nearly justified with a
+     rule it does not satisfy. Measured in this app, 16px Inter: `1ch =
+     10.09px` while the average character of Spanish prose is `7.92px` — a `ch`
+     is 27% wider than a letter. So `72ch` is 727px and roughly NINETY
+     characters of capacity, not seventy-two, and the familiar "45-75 CPL"
+     guidance does not endorse it. Nor does it endorse the products: ChatGPT's
+     768px is ~95 CPL by the same arithmetic.
+
+     What actually justifies 727px is the empirical anchor, measured in a real
+     browser at 1920 on 2026-09-04: chatgpt.com caps its thread at 768px and
+     perplexity.ai caps answer text at 720px. 727 sits between them. That is
+     the honest reason, and it is recorded here instead of a tidier one that
+     would not survive being checked.
+
+     `--lane-max` at 1100px is what the answer column becomes. At 1920 with the
+     rail closed that leaves ~290px either side; with the rail open the lane is
+     1109px and the column fills it almost exactly. The tool cards, the evidence
+     table and the KPI table get those 1100px. The prose does not. */
+  --measure: 72ch;
+  --lane-max: 68.75rem;   /* 1100px */
+
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z-sidebar: 40;
+  --z-backdrop: 35;
+  --z-drawer: 45;
+  --z-overlay: 50;
+  --z-modal: 60;
+}
+
+/* ── Layer 3 — compatibility aliases ──────────────────────────────────────────
+   Every --col-* / --lane-* name the existing 30 components already read, now
+   pointing at layer 2. This is what makes the migration incremental: an
+   unmigrated file keeps working and simply inherits the corrected colours.
+   Remove an alias only in the change that removes its last caller. */
+:root, :root.dark {
+  --col-surface:        var(--surface);
+  --col-surface-raised: var(--surface-raised);
+  --col-surface-inset:  var(--surface-sunken);
+  --col-border:         var(--border);
+  --col-border-strong:  var(--border-control);
+
+  --col-text:           var(--text);
+  --col-text-secondary: var(--text-secondary);
+  --col-text-muted:     var(--text-muted);
+  --col-text-inverse:   var(--text-inverse);
+
+  --col-accent:         var(--accent);
+  --col-accent-hover:   var(--accent-hover);
+  --col-accent-subtle:  var(--accent-subtle);
+  --col-accent-border:  var(--accent-border);
+
+  --col-pass:           var(--status-pass);
+  --col-pass-bg:        var(--status-pass-bg);
+  --col-pass-border:    var(--status-pass-border);
+  --col-warn:           var(--status-warn);
+  --col-warn-bg:        var(--status-warn-bg);
+  --col-warn-border:    var(--status-warn-border);
+  --col-fail:           var(--status-fail);
+  --col-fail-bg:        var(--status-fail-bg);
+  --col-fail-border:    var(--status-fail-border);
+  --col-unknown:        var(--status-unknown);
+  --col-unknown-bg:     var(--status-unknown-bg);
+  --col-unknown-border: var(--status-unknown-border);
+
+  --col-graph-bg:       var(--graph-bg);
+  --col-graph-node:     var(--graph-node);
+  --col-graph-border:   var(--graph-border);
+  --col-graph-text:     var(--graph-text);
+  --col-graph-muted:    var(--graph-muted);
+  --col-graph-accent:   var(--graph-accent);
+  --col-graph-pass:     var(--graph-pass);
+  --col-graph-fail:     var(--graph-fail);
+
+  --col-scrim:          var(--scrim);
+}
+
+/* ── Tailwind v4 bridge ───────────────────────────────────────────────────────
+   `@theme inline` turns the semantic layer into utilities (bg-surface,
+   text-muted, border-control, rounded-lg, shadow-md…) and is what finally makes
+   the installed-but-unused Tailwind earn its place. shadcn/ui components read
+   the --background / --foreground / --primary family, so those are mapped onto
+   the same semantic tokens rather than given a second, drifting set. */
+@theme inline {
+  /* ── Motion, as named tokens ──────────────────────────────────────────────
+     Keyframes declared INSIDE `@theme` are emitted when an `--animate-*`
+     variable references them, so the pair travels together and a keyframe
+     cannot be left behind by a deleted token.
+
+     These are for the surfaces this redesign ADDED, which appeared with no
+     motion at all: a 360px rail that materialises beside the answer, and a
+     scrim that covers the whole window during a drag. Radix's own overlays
+     already animate through `tw-animate-css`; nothing here replaces those.
+
+     Durations come from the same `--motion-*` scale everything else uses, so a
+     change to the scale moves these too. The global
+     `prefers-reduced-motion: reduce` block flattens all of it. */
+  --animate-rail-in:  rail-in var(--motion-base) var(--ease-out);
+  --animate-scrim-in: scrim-in var(--motion-fast) var(--ease-out);
+
+  @keyframes rail-in {
+    from { opacity: 0; transform: translateX(0.75rem); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scrim-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* An indeterminate progress sweep, for the transfer `fetch` cannot measure.
+     Declared here so the keyframe travels with the token that names it. */
+  --animate-platform-indeterminate: platform-indeterminate 1.4s ease-in-out infinite;
+
+  @keyframes platform-indeterminate {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+  }
+
+  --color-surface:         var(--surface);
+  --color-surface-raised:  var(--surface-raised);
+  --color-surface-sunken:  var(--surface-sunken);
+  --color-surface-overlay: var(--surface-overlay);
+
+  --color-border-subtle:   var(--border-subtle);
+  --color-border:          var(--border);
+  --color-border-control:  var(--border-control);
+
+  --color-text:            var(--text);
+  --color-text-secondary:  var(--text-secondary);
+  --color-text-muted:      var(--text-muted);
+  --color-text-inverse:    var(--text-inverse);
+
+  --color-accent:          var(--accent);
+  --color-accent-hover:    var(--accent-hover);
+  --color-accent-solid:    var(--accent-solid);
+  --color-accent-subtle:   var(--accent-subtle);
+  --color-accent-muted:    var(--accent-muted);
+  --color-accent-border:   var(--accent-border);
+  --color-on-accent:       var(--on-accent);
+  --color-ring:            var(--ring);
+
+  --color-status-pass:     var(--status-pass);
+  --color-status-warn:     var(--status-warn);
+  --color-status-fail:     var(--status-fail);
+  --color-status-unknown:  var(--status-unknown);
+
+  /* shadcn/ui token names, aliased onto the same semantic layer */
+  --color-background:          var(--surface);
+  --color-foreground:          var(--text);
+  --color-card:                var(--surface-raised);
+  --color-card-foreground:     var(--text);
+  --color-popover:             var(--surface-overlay);
+  --color-popover-foreground:  var(--text);
+  --color-primary:             var(--accent-solid);
+  --color-primary-foreground:  var(--on-accent);
+  --color-secondary:           var(--surface-sunken);
+  --color-secondary-foreground: var(--text);
+  --color-muted:               var(--surface-sunken);
+  --color-muted-foreground:    var(--text-muted);
+  --color-destructive:         var(--status-fail);
+  --color-input:               var(--border-control);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --text-2xs:  var(--fs-2xs);
+  --text-xs:   var(--fs-xs);
+  --text-sm:   var(--fs-sm);
+  --text-base: var(--fs-base);
+  --text-md:   var(--fs-md);
+  --text-lg:   var(--fs-lg);
+  --text-xl:   var(--fs-xl);
+  --text-2xl:  var(--fs-2xl);
+
+  --radius-sm:   var(--radius-sm);
+  --radius-md:   var(--radius-md);
+  --radius-lg:   var(--radius-lg);
+  --radius-xl:   var(--radius-xl);
+  --radius-full: var(--radius-full);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --ease-out: var(--ease-out);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Base
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+::selection {
+  background: var(--accent-muted);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* `hidden` has to actually hide.
+   The UA stylesheet gives [hidden] `display: none`, but any class rule that
+   sets `display` outranks it — and this app has several, including
+   `.platform-backdrop { display: block }` inside the mobile media query. Without
+   this line the backdrop stays permanently visible on a phone while the
+   attribute claims it is hidden. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Removes the 300 ms double-tap delay without disabling pinch zoom. */
+  touch-action: manipulation;
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--leading-ui);
+  margin: 0;
+}
+
+/* Keyboard focus must always be visible — several components set outline:none
+   on interactive elements, so this global :focus-visible ring is the safety net
+   that keeps Tab users oriented (WCAG 2.4.7). */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Repeated patterns, named once ──────────────────────────────────────────
+   `outline-none focus-visible:ring-2 focus-visible:ring-ring` was written out
+   at 42 call sites. Not a style objection: it means the app's focus treatment
+   is a convention 42 files have to keep agreeing on, and changing it is 42
+   edits with no way to tell whether one was missed.
+
+   Built with `@apply` rather than hand-written box-shadows so the output is
+   IDENTICAL to what those 42 sites already produced — the conversion cannot
+   change a pixel by construction. The global `:focus-visible` outline below
+   remains the safety net for anything this utility does not reach. */
+@utility focus-ring {
+  @apply outline-none focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+/* Motion is feedback, never decoration — and only when the user wants it. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tabular numerals — every KPI, formula and value aligns */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Monospace for formulas and coordinates. Absolute, not `em`: nesting this
+   inside another sized element is exactly how 13.28px and 10.88px happened. */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+/* Unit suffix — lighter weight, same baseline. --text-muted is now 5.27:1 in
+   light and 6.09:1 in dark; it used to be 2.54:1 and 3.93:1, and this class is
+   the reason that mattered: it renders real text on every KPI. */
+.unit {
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 0.2em;
+  font-size: 0.88em;
+}
+
+/* Status badge */
+.status-pass   { color: var(--status-pass);    background: var(--status-pass-bg);    border: 1px solid var(--status-pass-border); }
+.status-warn   { color: var(--status-warn);    background: var(--status-warn-bg);    border: 1px solid var(--status-warn-border); }
+.status-fail   { color: var(--status-fail);    background: var(--status-fail-bg);    border: 1px solid var(--status-fail-border); }
+.status-unknown{ color: var(--status-unknown); background: var(--status-unknown-bg); border: 1px solid var(--status-unknown-border); }
+
+/* Source-lane badges */
+.lane-exact     { color: var(--lane-file-exact); background: var(--lane-file-exact-bg); }
+.lane-graph     { color: var(--lane-file-graph); background: var(--lane-file-graph-bg); }
+.lane-computed  { color: var(--lane-computed);   background: var(--lane-computed-bg); }
+.lane-corpus    { color: var(--lane-corpus);     background: var(--lane-corpus-bg); }
+.lane-reference { color: var(--lane-reference);  background: var(--lane-reference-bg); }
+.lane-supplied  { color: var(--lane-supplied);   background: var(--lane-supplied-bg); }
+.lane-web       { color: var(--lane-web);        background: var(--lane-web-bg); }
+.lane-causal    { color: var(--lane-estimate);   background: var(--lane-estimate-bg); }
+.lane-context   { color: var(--lane-context);   background: var(--lane-context-bg); }
+
+/* ReactFlow dark canvas */
+.react-flow__pane {
+  background: var(--graph-bg);
+}
+
+/* Spinner keyframe */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Markdown answer surface — sets the base font size once so nested elements
+   inherit it instead of each having to repeat it. */
+.md-answer {
+  font-size: var(--fs-md);
+  color: var(--text);
+  line-height: var(--leading-prose);
+  /* THE MEASURE LIVES HERE, on the prose, and nowhere else.
+     The lane around it is 1100px; this is what keeps the sentences at a
+     readable 45-75 characters inside it. Applying the cap to the lane instead
+     is the mistake this whole unit exists to avoid — it would drag the tool
+     cards, the evidence table and the KPI table down to reading width with the
+     text.
+     A table, a pre or an image INSIDE an answer is exempt below: those are not
+     sentences, and a 72ch cap on a formula or a wide code block just adds a
+     scrollbar. */
+  max-width: var(--measure);
+}
+
+.md-answer > table,
+.md-answer > pre,
+.md-answer > img,
+.md-answer > blockquote {
+  max-width: none;
+}
+.md-answer > *:first-child { margin-top: 0; }
+.md-answer > *:last-child  { margin-bottom: 0; }
+
+/* Headings should not leave a single word on the last line. */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+  line-height: var(--leading-tight);
+}
+
+/* ── Responsive shell (page.tsx) ──────────────────────────────────────────────
+   Alvaro, 2026-08-24: "que sea responsive" — the sidebar (Projects → their
+   conversations) collapses behind a control below 900px so the conversation
+   surface gets the full viewport on a phone/tablet, instead of a permanently
+   docked 220-240px column eating a third of a 375px screen. Layout stays a
+   plain flex row above the breakpoint; page.tsx's JSX and this stylesheet own
+   the split exactly at the two places width has to change (the sidebar itself,
+   and the cell-inspector drawer it would otherwise fight for space with).
+
+   `100dvh`, not `100vh`: on mobile Safari and Chrome the visual viewport shrinks
+   when the URL bar or the keyboard appears, and `vh` does not follow it — the
+   composer ends up under the fold exactly when it is being typed into.
+
+   F2 adds a row above the shell. `.platform-app` owns the viewport height and stacks
+   header over shell; `.platform-shell` keeps being the sidebar/main row and simply
+   takes what is left. `min-height: 0` on the row is what lets its children
+   scroll instead of the page growing — a flex child's default `min-height:auto`
+   refuses to shrink below its content. */
+.platform-app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* The top bar. Holds the surface switcher, the workbook's state and the global
+   controls — all of which used to live inside the sidebar, which on a phone is
+   an off-canvas drawer, so on a phone they did not exist until you opened it.
+   Surfaces are the app's primary navigation; they must be reachable without
+   opening a drawer. */
+.platform-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  padding-top: calc(var(--space-4) + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.platform-shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.platform-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface-raised);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.platform-sidebar-toggle,
+.platform-sidebar-close,
+.platform-backdrop {
+  display: none;
+}
+
+/* ── The shell's two lanes ───────────────────────────────────────────────────
+   THE RAIL IS A GRID TRACK NOW, NOT AN OVERLAY THAT PUSHES.
+
+   It used to be `position: absolute` inside `<main>`, with the primary column
+   given `margin-right: 360px` to get out of its way. Two problems, and the
+   second is the one the owner named.
+
+   1. THE 360 WAS WRITTEN TWICE — once as a margin and once as a width, in two
+      rules thirteen lines apart, free to desynchronise. `--rail-w` is the one
+      source of truth; the browser does the arithmetic.
+   2. A COLUMN THAT PUSHES ANOTHER ASIDE BY A MAGIC NUMBER *READS* AS
+      TRANSIENT, even when it is not. That is the whole of "it should not just
+      be a hover thing". As a real track the two lanes visibly belong to one
+      system: the rail takes its share, and the answer lane takes what is left,
+      because `minmax(0, 1fr)` says so.
+
+   `minmax(0, 1fr)` rather than `1fr`: a bare `1fr` is `minmax(auto, 1fr)`, and
+   `auto` refuses to shrink below its content, so a wide tool card inside the
+   lane would push the rail off screen instead of scrolling itself.
+
+   Only `grid-template-columns` is transitioned. Not `interpolate-size` or
+   `calc-size()` — those are not Baseline and ship in neither Firefox nor
+   Safari; two explicit lengths are what every engine has animated for years. */
+.platform-shell-main {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) var(--sep-w, 0px) var(--rail-w, 0px) var(--strip-w, 0px);
+  min-height: 0;
+  transition: grid-template-columns var(--motion-base) var(--ease-out);
+}
+
+/* The strip is 48px of permanent chrome at desktop widths and nothing below
+   the breakpoint — a phone has no 48px to spare, and the rail there is a
+   full-screen drawer a reader closes rather than parks. */
+.platform-rail-strip {
+  grid-column: 4;
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .platform-shell-main {
+    --strip-w: 3rem;
+  }
+  .platform-rail-strip {
+    display: flex;
+  }
+  /* An EMPTY strip takes no width. It used to hold two permanently disabled
+     buttons; with those gone it would be 48px of blank edge, which is furniture
+     — the owner's complaint was about a bar of unclickable icons, and a bar of
+     nothing at all is not the fix. `:empty` is exact here because the strip
+     renders no whitespace text nodes. */
+  .platform-shell-main:has(.platform-rail-strip:empty) {
+    --strip-w: 0px;
+  }
+}
+
+/* EVERY LANE IS PLACED EXPLICITLY, and that is not tidiness.
+   The rail is only MOUNTED when it is open, so with auto-placement the strip
+   became the second child and landed in the rail's 0px track — measured: the
+   grid read `1632px 0px 48px` while the strip element itself was 1px wide and
+   did not reach the window edge. Auto-placement counts children, not tracks. */
+.platform-primary-surface {
+  grid-column: 1;
+  min-width: 0;
+
+  /* THE LANE IS A CONTAINMENT CONTEXT, and this is what makes Unit 5 possible.
+     Once the divider between the lane and the rail can be dragged, a viewport
+     query inside the lane is LYING: the same 1920px window can leave the lane
+     1632px wide or 1000px, and `sm:` answers about the window either way.
+     Naming the container lets a child ask about the space it is actually in.
+
+     Containment sits HERE, on the scroll wrapper, and not on the
+     `max-w-(--lane-max)` element inside it — an element cannot be sized by its
+     own container query. */
+  container: platform-lane / inline-size;
+}
+
+/* The rail's share of the lane, and the only place its width is written.
+   `clamp` gives it a floor that keeps a cell inspector legible, a share that
+   grows with the window, and a ceiling so it never becomes the page. */
+@media (min-width: 901px) {
+  .platform-shell-main--rail-open {
+    --rail-w: clamp(360px, 34%, 640px);
+    --sep-w: 0.75rem;
+  }
+}
+
+/* The separator: a 12px pointer target carrying a 1px line.
+   Fitts's law against visual noise — a 1px hit area is unusable with a mouse
+   and impossible with a trackpad, and a 12px visible bar would be furniture
+   between two panels. The element is the target; the `::after` is the line. */
+.platform-rail-separator {
+  grid-column: 2;
+  display: none;
+  align-self: stretch;
+  background: transparent;
+  touch-action: none;
+
+  /* THE TARGET IS WIDER THAN THE TRACK, and that is the point.
+     The layout track is 12px, because a wider gap between two panels is
+     furniture. The POINTER TARGET is 24px — WCAG 2.5.8's minimum — bought with
+     padding and negative margin, so the box overhangs its neighbours without
+     costing them a pixel of layout. `z-index` above keeps it hittable there.
+
+     24 rather than this platform's usual 44px floor, deliberately: that floor
+     is for TAP targets, and this control does not exist below 901px — it is
+     `display: none` on every touch-first width. 24x24 is the standard that
+     applies to a pointer-only control, and it is met on both axes (the height
+     is the full shell). */
+  padding-inline: 6px;
+  margin-inline: -6px;
+}
+
+.platform-rail-separator::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: var(--border);
+  transition: background var(--motion-fast) var(--ease-out);
+}
+
+.platform-rail-separator:hover::after,
+.platform-rail-separator:focus-visible::after {
+  background: var(--accent);
+  width: 2px;
+}
+
+@media (min-width: 901px) {
+  .platform-shell-main--rail-open .platform-rail-separator {
+    display: block;
+  }
+}
+
+/* The rail element itself.
+   BELOW 901px IT IS STILL AN OVERLAY, and that is deliberate: a phone has no
+   room for two lanes, and squeezing the answer to a sliver beside a 360px rail
+   is worse than covering it. So the base rule here is the phone's — absolutely
+   positioned, full width — and the desktop rule below promotes it to a grid
+   child. Positioning lives in CSS rather than in utility classes on the element
+   precisely so this media query can own it. */
+.platform-inspector {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  z-index: var(--z-drawer);
+}
+
+@media (min-width: 901px) {
+  .platform-inspector {
+    /* PLACED ONLY HERE, and the reason is a spec detail that costs a phone.
+       An absolutely positioned grid child WITH a definite grid position takes
+       its GRID AREA as its containing block, not the grid container's padding
+       box. Below the breakpoint the rail is still `position: absolute` and the
+       rail track is 0px — so a `grid-column: 2` on the base rule made
+       `width: 100%` resolve against zero. Measured at 390px: the rail rendered
+       1px wide instead of covering the screen. */
+    grid-column: 3;
+    position: static;
+    width: auto;
+    z-index: auto;
+  }
+}
+
+/* Below the breakpoint the surface switcher drops onto its own full-width row
+   underneath — three segments plus a workbook name plus the global controls do
+   not fit across 390px, and shrinking them all is how a toolbar becomes
+   unusable rather than compact.
+
+   It WRAPS rather than being duplicated per breakpoint: two copies of a
+   `Briefing` button, one hidden, is two nodes with the same accessible name,
+   and the smoke suite's `getByRole("button", { name: "Briefing", exact: true })`
+   is a strict locator. One node, moved. */
+.platform-topbar-nav {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 900px) {
+  .platform-topbar {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .platform-topbar-nav {
+    flex-basis: 100%;
+    order: 10;
+  }
+  /* The workbook's own row, under the surface switcher.
+     It used to be `hidden md:block` — invisible at exactly the width where the
+     sidebar is an off-canvas drawer, so a reader on a phone could see neither
+     which workbook was attached nor the upload percentage and compile timer
+     that P3 put there. One truncating line is what that costs. */
+  .platform-topbar-status {
+    flex-basis: 100%;
+    order: 11;
+  }
+  /* Three labels plus three icons do not fit across 390px — measured: the
+     third segment ran off the viewport. The icons are decorative (aria-hidden)
+     and the labels are the accessible names the smoke suite matches on, so the
+     icons are what goes. The label truncates as a backstop for a longer
+     translation rather than overflowing again. */
+  .platform-topbar-nav svg {
+    display: none;
+  }
+  .platform-topbar-nav button {
+    min-width: 0;
+    padding-inline: var(--space-3);
+    font-size: var(--fs-sm);
+  }
+  .platform-topbar-nav button > span,
+  .platform-topbar-nav button {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .platform-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--z-sidebar);
+    width: 82vw;
+    max-width: 320px;
+    transform: translateX(-100%);
+    /* `visibility` (not just `transform`) so the drawer's own buttons leave
+       the tab order once it is actually off-screen, instead of staying
+       reachable-but-invisible via Tab — reproduced by the reviewer
+       (2026-08-24): translateX alone never removes a focusable element from
+       the accessibility tree. Delayed on close (after the slide finishes),
+       instant on open. */
+    visibility: hidden;
+    transition: transform var(--motion-slow) var(--ease-out),
+                visibility 0s linear var(--motion-slow);
+    box-shadow: var(--shadow-drawer);
+    /* A drawer that scrolls must not hand the scroll to the page behind it. */
+    overscroll-behavior: contain;
+    padding-left: env(safe-area-inset-left);
+  }
+  .platform-sidebar.platform-sidebar--open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform var(--motion-slow) var(--ease-out);
+  }
+  .platform-sidebar-toggle {
+    display: inline-flex;
+  }
+  .platform-sidebar-close {
+    display: inline-flex;
+  }
+  .platform-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--scrim);
+    z-index: var(--z-backdrop);
+  }
+}
+
+/* Welcome screen (page.tsx) — two equal columns and a vertical "OR" seam on
+   desktop; below 760px they must stack, or a 375px phone gets two unusable
+   slivers. The seam itself rotates to horizontal (see .platform-welcome-or). */
+.platform-welcome {
+  flex-direction: row;
+}
+.platform-welcome-or {
+  flex-direction: column;
+}
+@media (max-width: 760px) {
+  .platform-welcome {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .platform-welcome-or {
+    flex-direction: row;
+  }
+  .platform-welcome-or .platform-welcome-or-line {
+    flex: 1;
+    height: 1px;
+    width: auto;
+  }
+}

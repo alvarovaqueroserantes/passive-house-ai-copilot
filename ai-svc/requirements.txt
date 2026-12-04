@@ -1,0 +1,87 @@
+# Passive House Copilot backend (MVP). Python 3.11+ recommended (works on 3.9).
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+anyio>=4.0               # threadpool offload for blocking tools + SQLite (ships with FastAPI)
+openai>=1.40             # DeepSeek copilot (OpenAI-compatible API); optional at runtime
+python-dotenv>=1.0       # loads ai-svc/.env (DEEPSEEK_API_KEY)
+fastembed>=0.3           # CPU embeddings + cross-encoder reranker for the knowledge RAG (no torch)
+qdrant-client>=1.9       # local on-disk vector store for the knowledge RAG
+python-multipart>=0.0.9  # FastAPI file uploads (the workbook upload endpoints)
+# conversation persistence uses the stdlib `sqlite3` (no dependency).
+
+# ── the workbook brain ───────────────────────────────────────────────────────
+# These were installed by hand into the venv and never declared, so the
+# environment could not be rebuilt from this file — which is exactly what went
+# wrong when it was lost. Everything the platform actually imports is listed now.
+openpyxl>=3.1            # read/write the PHPP workbook (formulas AND cached values)
+networkx>=3.2            # the formula dependency graph
+python-calamine>=0.2     # fast exact-value reads from a recalculated workbook
+rdflib>=7.6.0,<8.0       # canonical RDF/OWL vocabulary and named-graph snapshots
+pyshacl>=0.40.1,<0.41    # SHACL validation for ontology and materialized source graphs
+
+# ── relational layer (optional Postgres, SQLite by default) ──────────────────
+sqlalchemy>=2.0
+aiosqlite>=0.19          # async SQLite driver behind the SQLAlchemy session
+greenlet>=3.0            # SQLAlchemy's async bridge — missing it fails only at teardown
+
+# ── tests ────────────────────────────────────────────────────────────────────
+pytest>=8.0
+# The full gate is `pytest -q -m "" -n 4` (CLAUDE.md). It was in the lock and not
+# here, so the lock could not be RE-COMPILED from this file without losing the
+# thing that runs it — found while compiling the universal lock (P6.3), where a
+# resolve from this file alone dropped it silently.
+pytest-xdist>=3.8
+
+opentelemetry-api>=1.24  # gen_ai tracing spans (copilot observability)
+opentelemetry-sdk>=1.24  # span exporters and processors
+
+scipy>=1.11               # qmc.Sobol for NSGA-II initialisation; stats for UQ
+
+# `app/file_processing.py` reads PDFs for previews, page counts and the metadata
+# PII scan. The import is guarded — a missing library degrades to a regex page
+# count rather than failing — which is why nothing noticed pymupdf was in the
+# lock and not here. Degrading a shipped feature on a lock recompile is still
+# losing it.
+#
+# pypdfium2 (BSD-3-Clause/Apache-2.0) rather than pymupdf (AGPL-or-commercial),
+# because THIS is the distributed artefact. Measured 2026-09-11 over eleven real
+# PDFs before the swap: 11/11 identical page counts, 99.0% of the words, same
+# metadata fields, 0.91 s against 1.07 s. pymupdf stays in
+# data/rag/requirements-ingest.txt — the criteria-table ingest needs its
+# find_tables() and the course ingests need get_text("blocks"), and neither
+# has a pypdfium2 equivalent. Those run offline and ship to nobody.
+pypdfium2>=4.30
+
+# ── a CVE, pinned out by name rather than by a blanket upgrade ───────────────
+# `pip-audit -r requirements.lock.txt` on 2026-09-09 reported exactly one known
+# vulnerability: httpx2 2.11.0, CVE-2026-84382, fixed in 2.12.0. It is a
+# TRANSITIVE dependency (openai -> httpx2), so a floor here is what moves it.
+#
+# Named rather than solved by dropping `--no-upgrade`: a free resolve fixes this
+# one and moves fourteen others with it, including `openai` 3.2.0 -> 3.10.0 under
+# the LLM client and `huggingface-hub` 1.27 -> 1.30 under the retrieval stack
+# whose recall is a measured number. One CVE is one line.
+httpx2>=2.12.0
+
+# Same rule, 2026-09-30: urllib3 2.7.0, CVE-2026-97687, -97688 and -97689, all
+# fixed in 2.8.0. Transitive (requests and qdrant-client -> urllib3, both `<3`),
+# so the floor is the whole fix and a `--no-upgrade` recompile moves nothing else.
+urllib3>=2.8.0
+
+# The System-One decision provider (`DOC 18`), added at J1. It is a REAL dependency
+# rather than a commented one because the point of J1 is that adding
+# `TYPESAFE_API_KEY` is sufficient: a package that is not in the image makes the key
+# do nothing, and "prepared" would then mean "prepared except for the part that
+# matters". The feature stays off — `PLATFORM_JEV_ENABLED` defaults to false and the
+# adapter is never constructed until it is true.
+#
+# Measured cost of adding it: `typesafe-sdk` 0.7.1 plus `tenacity` and `truststore`.
+# It also wants `httpx2`, which this file already carries one line above, so the
+# second HTTP stack was paid for before this phase and is not a new charge.
+typesafe-sdk>=0.7.1,<1.0
+
+# Production / later phases (not required to run the MVP):
+# psycopg[binary]>=3.1    # Postgres load path (data/load_body_e_extract.py --dsn)
+# qdrant-client           # RAG vector store
+# torch, torch-geometric  # PINN surrogate + GNN (ai-svc/training)

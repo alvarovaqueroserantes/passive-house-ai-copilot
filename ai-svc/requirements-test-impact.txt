@@ -1,0 +1,4 @@
+# CI/developer-only dependency, installed on top of requirements.lock.txt.
+# Keep it out of the runtime lock and production image.
+pytest-testmon==2.2.0
+coverage==7.16.1

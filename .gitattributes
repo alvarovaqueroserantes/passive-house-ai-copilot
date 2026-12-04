@@ -1,0 +1,43 @@
+# Line endings are a portability decision, not a preference — and as of the move
+# to a Windows machine (2026-08-25) this repository has more than one OS in play.
+#
+# Git for Windows ships `core.autocrlf=true`, which rewrites every file it judges
+# to be text into CRLF on checkout. Measured on this clone before this file
+# existed:
+#
+#   * all four tracked *.sh files were CRLF in the working tree — which makes them
+#     unrunnable under sh/bash on Linux (`\r: command not found`), and those are
+#     exactly the scripts that get copied to a server and run there; and
+#   * data/knowledge/chunks.jsonl, the corpus infra/ai-svc.Dockerfile COPYs INTO
+#     the image, was CRLF too — so a release would stop carrying the byte-identical
+#     corpus that data/knowledge/retrieval_env.json says its recall was measured
+#     on, which is the whole reason the corpus is tracked in the first place.
+#
+# `git status` said CLEAN the entire time, because autocrlf converts back to LF on
+# the way into the object database. The repository was never wrong; the WORKING
+# TREE was, and only the things built from it — a container, a shell script on a
+# server — could ever have noticed. A difference that no gate can see is the shape
+# of defect this repository keeps finding the expensive way.
+#
+# This file takes the machine out of the decision: every clone, on every OS, gets
+# LF. It is deliberately not a `core.autocrlf` setting — that lives in one
+# developer's config and travels with nobody.
+
+* text=auto eol=lf
+
+# Content sniffing is a heuristic; these are never text, whatever it concludes.
+*.xlsx    binary
+*.xlsm    binary
+*.xls     binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.pdf     binary
+*.pt      binary
+*.onnx    binary
+*.sqlite  binary
+*.sqlite3 binary
+*.woff    binary
+*.woff2   binary

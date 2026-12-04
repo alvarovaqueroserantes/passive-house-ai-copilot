@@ -1,0 +1,221 @@
+# Rust
+/backend/target/
+**/*.rs.bk
+# NOTE: Cargo.lock is intentionally committed for reproducible engine builds.
+
+# WASM build output
+/web/lib/engine/wasm/
+
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.turbo/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+/ai-svc/.venv-gpu/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# pytest-testmon's local coverage-to-test map and SQLite WAL sidecars.
+.testmondata*
+.testmon-baseline.json
+
+# ML artifacts
+*.onnx
+*.pt
+*.ckpt
+/ai-svc/checkpoints/
+
+# Env & secrets
+# The rclone credentials the off-site backup uses live here ON THE BOX and are
+# mounted read-only into the container. Ignore everything in it except the marker
+# that makes the directory exist for the compose mount — a bind mount to a missing
+# path is created by Docker as a root-owned EMPTY DIRECTORY, which would make the
+# push silently find no config rather than fail loudly.
+infra/secrets/*
+!infra/secrets/.gitkeep
+.env
+.env.*
+# …but the templates are the documentation, and they are the ONLY record of which
+# ~12 variables a deployment decides. `infra/.env.prod.example` is tracked because
+# it predates the rule above; `infra/.env.dev.example` was silently swallowed by it
+# and would have shipped a deploy step that requires a file nothing in the repo
+# describes.
+!**/.env.*.example
+!.env.example
+!.env.prod.example
+credentials.txt
+docs/credentials.txt
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# PHPP working copies
+run_*.xlsx
+
+# Licensed PHPP workbooks — BODYE intellectual property. Keep locally, but
+# NEVER commit them to version control.
+*.xlsx
+*.xlsm
+!bodye_extracted_data/**/*.xlsx
+
+# RAG knowledge corpus.
+#
+# The RUNTIME half is tracked (Alvaro's decision, 2026-08-24): the container image
+# copies `vectors.npz` and `chunks.jsonl`, and Render builds from a git clone, so a
+# corpus that is not in the repository is a corpus the deployed service does not
+# have. Tracking it is also what makes `retrieval_env.json` checkable — a release
+# carries exactly the index its recall was measured on.
+#
+# What that does NOT change: `data/knowledge/SOURCES.md` still governs how this
+# material may be SURFACED — short, attributed snippets, never wholesale
+# reproduction. Where a file lives and what the product may do with it are
+# different questions. The repository is private.
+#
+# The BUILD half stays out: `raw/` is 1.5 GB of source scrapes and `normalized/`
+# is an intermediate — both rebuildable, neither read at runtime.
+data/knowledge/raw/
+data/knowledge/normalized/
+# The pre-repair copy `data/rag/rebuild_source.py` leaves behind. 18 MB of text
+# whose only job is to exist until the operator has looked at the new corpus and
+# the retrieval evaluation agrees with it. Committing it would double the corpus
+# blob in a history that is never rewritten.
+data/knowledge/*.bak
+
+# The on-disk Qdrant store, UNTRACKED since 2026-09-07.
+#
+# It was tracked because the image copied it. The image copies `vectors.npz` now —
+# 10.2 MB against 56.5 MB, loaded into an in-process `:memory:` collection at boot —
+# so the directory is a local build artefact again: `embed_index.py` still writes it,
+# `app/rag.py` still falls back to it when the archive is refused, and a developer's
+# tree still benefits from having it. What it stopped being is 55 MB of new binary in
+# a history that is never rewritten, every single re-index.
+data/knowledge/vectors/
+# External web-knowledge vector index, derived from SQLite sources and rebuilt locally.
+data/knowledge/external_vectors/
+# Stray duplicate created by an early wrong-cwd rebuild attempt — the real store
+# lives at repo-root data/knowledge/vectors/. Never track this.
+ai-svc/data/knowledge/vectors/
+
+# User-uploaded files — temporary, stored on disk for copilot analysis.
+data/uploads/
+# Compiled PHPP graph artifacts (cold cache for query_phpp_graph) — regenerated
+# on upload, keyed by content hash. Never track these.
+data/phpp_graphs/
+*.pdf
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.faiss
+
+*.npy
+*.npz
+# …except the portable vector index, which IS the shipped corpus. `embed_index.py`
+# writes it beside chunks.jsonl and the runtime loads it into an in-process
+# `:memory:` collection at boot, so it must travel with the image the way the Qdrant
+# directory used to. `*.npz` above is meant for scratch arrays and training dumps.
+!data/knowledge/vectors.npz
+*.parquet
+# fastembed / HF model cache
+.fastembed_cache/
+
+# User-saved Passipedia archives + extracted assets now live under data/knowledge/raw/
+# (already ignored above). Keep a global webarchive guard as a safety net.
+*.webarchive
+
+# Locally-installed dev skills/tooling (not part of the Platform product)
+.agents/
+.claude/skills/
+skills-lock.json
+
+# Playwright MCP session artifacts (snapshots, console logs)
+.playwright-mcp/
+
+
+# local UI screenshots + Playwright artifacts (dev artifacts)
+platform-*.jpeg
+platform-*.png
+landing-*.png
+page-snapshot.md
+platform-*.md
+.claude/worktrees/
+
+# Compiled PHPP graphs: content-addressed, ~13 MB each, rebuilt on demand from the
+# workbook they were compiled from.
+ai-svc/data/graph_cache/
+ai-svc/data/uploads/
+
+# Spilled tool results (ai-svc/app/spill.py). A tool result too large for the
+# model's payload is written whole to `{uploads root}/../spills/o_<32 hex>/
+# sp_<32 hex>` and the model is handed a locator instead. The stored text IS a
+# rendered tool result, so a `read_file` render of a client workbook lands here —
+# which is where this repository's own "CLIENT NAME: Jane Doe, 12 Privet Drive"
+# example came from. One `git add -A` on a dev box that has run the platform
+# would commit customer PII into a history that cannot be pruned under the
+# no-force-push rule.
+#
+# BOTH lines are needed and neither is redundant. A pattern containing a slash is
+# anchored to this file's directory, so `data/spills/` matches the repo-root
+# `data/` only; the store this code actually writes to is `ai-svc/data/spills/`
+# (measured: `spill.spill_root()` -> `<repo>/ai-svc/data/spills`, the sibling of
+# `main._UPLOAD_DIR`). That is exactly why `data/uploads/` above and
+# `ai-svc/data/uploads/` here are two entries as well — and the spill root is
+# DEFINED as the uploads root's sibling, so the pair moves together.
+#
+# NOT covered, and said rather than assumed: `PLATFORM_SPILL_DIR` can put the store
+# anywhere. `spill.spill_root()` refuses only a root inside the uploads tree; it
+# does not and cannot refuse one inside the working tree. An operator who moves
+# the store into the repository has to ignore the new path themselves.
+ai-svc/data/spills/
+data/spills/
+
+data/backups/
+data/knowledge/raw
+
+# Licensed PHPP test workbooks — not redistributable, so they never enter git or
+# the image (.dockerignore also excludes *.xlsx/*.xlsm). The slow tests expect the
+# two files in testdata/phpp/; see ai-svc/tests/workbooks.py for the exact names
+# and the PLATFORM_PHPP_WORKBOOK_DIR override.
+testdata/
+# ── developer run artefacts ─────────────────────────────────────────────────
+# Added 2026-08-27. These kept reappearing as untracked noise and one of them
+# (ai-svc/backend.log, 784 KB) is a live server log that can contain a caller's
+# e-mail address once PLATFORM_OWNER_HEADER is set — it must never become committable
+# by accident. `.dockerignore` already excluded **/*.log; `.gitignore` did not.
+*.log
+.review-*.txt
+
+# Job outputs — a design search's result is the CUSTOMER'S BUILDING: the levers
+# it measured, before/after KPIs, the cells it wrote. Written here by
+# `jobs_runner.submit`, untracked and unignored, one `git add -A` from entering
+# history permanently under the no-force-push rule. `graph_compile` outputs also
+# carry absolute upload paths. They are DERIVED and cheap to lose (the job can be
+# re-run), so they are excluded here rather than added to the backup set.
+data/job_outputs/
+
+# Live-probe results. `ai-svc/jev_live_run.json` is written by
+# `tests/test_jev_live.py` and holds the provider's answers for a handful of
+# constructed turn states, plus the disagreements awaiting a label. Nothing in it
+# is a customer's data — the probe's states are written in the test file — but it
+# is a DERIVED measurement that belongs in `docs/HANDOFF.md` as a number, not in
+# git as a file somebody later mistakes for the record.
+ai-svc/jev_live_run.json
+
+# The agent evaluation's run record. Since 2026-09-30 each attempt keeps the
+# delivered ANSWER TEXT and a compact ledger so failures can be adjudicated after
+# the fact — figures derived from the licensed PHPP test workbook, which never
+# enter git (see `testdata/` above). Summarise a run as numbers in
+# docs-vault; `PLATFORM_EVAL_RECORD` points a run somewhere else entirely.
+ai-svc/tests/agent_eval_run.json
+ai-svc/tests/agent_eval_run.json.tmp

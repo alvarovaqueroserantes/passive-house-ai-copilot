@@ -1,0 +1,82 @@
+name: Backend complete fast suite
+
+on:
+  schedule:
+    - cron: "13 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-fast-full-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — all fast tests, no deselection
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ai-svc
+    steps:
+      # Scheduled workflows run on the default branch; validate the moving dev
+      # branch explicitly because that is the integration branch for this repo.
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            ai-svc/requirements.lock.txt
+            ai-svc/requirements-test-impact.txt
+
+      - name: Install locked dependencies and test-impact tooling
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.lock.txt
+          .venv/bin/pip install -r requirements-test-impact.txt
+
+      - name: Restore test-impact map
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ai-svc/.testmondata*
+            ai-svc/.testmon-baseline.json
+          key: testmon-${{ runner.os }}-py311-${{ hashFiles('ai-svc/requirements.lock.txt', 'ai-svc/requirements-test-impact.txt') }}-dev-${{ github.run_id }}
+          restore-keys: |
+            testmon-${{ runner.os }}-py311-${{ hashFiles('ai-svc/requirements.lock.txt', 'ai-svc/requirements-test-impact.txt') }}-dev-
+
+      - name: Verify impact-selection safety policy
+        run: .venv/bin/python scripts/test_impact.py --self-test
+
+      - name: Run every fast backend test and refresh coverage map
+        id: full_backend_tests
+        run: .venv/bin/python scripts/test_impact.py full
+        env:
+          DEEPSEEK_API_KEY: change-me
+          PLATFORM_RAG_HYBRID: "0"
+          PLATFORM_EVAL_LIVE: "0"
+          PLATFORM_JEV_LIVE: "0"
+
+      - name: Upload backend test failure report
+        if: failure() && steps.full_backend_tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-fast-suite-report-${{ github.run_id }}
+          path: ai-svc/phpp-graph/build/gate-reports/fast-suite.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Save refreshed test-impact map
+        if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ai-svc/.testmondata*
+            ai-svc/.testmon-baseline.json
+          key: testmon-${{ runner.os }}-py311-${{ hashFiles('ai-svc/requirements.lock.txt', 'ai-svc/requirements-test-impact.txt') }}-dev-${{ github.run_id }}

@@ -1,0 +1,51 @@
+{
+  "ledger": [{
+    "kind": "cell",
+    "lane": "file_graph",
+    "label": "Heating demand",
+    "coordinate": "Verification!I36",
+    "value": 20.5,
+    "unit": "kWh/(m2a)",
+    "ref_id": "ce8a7ab8e26",
+    "material_binding": {
+      "owner": "test-owner",
+      "project_id": null,
+      "file_id": "fixture",
+      "workbook_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "scenario_id": "baseline",
+      "tool": "read_file"
+    }
+  }],
+  "publication": {
+    "version": 1,
+    "status": "validated",
+    "rendered_text": "- Heating demand: 20.5 kWh/(m2a) — Workbook cached value; scenario: baseline [ce8a7ab8e26]",
+    "claims": [{
+      "claim_id": "mc_66b9f9abd3a98868696a6f16caf5b767",
+      "subject": {
+        "key": "Verification!I36",
+        "label": "Heating demand",
+        "coordinate": "Verification!I36"
+      },
+      "evidence": [{
+        "ref_id": "ce8a7ab8e26",
+        "snapshot_hash": "d2f891787e98fdacf00bde458a9f31745316b9061def34dd2f4b60df68062b93"
+      }],
+      "context": {
+        "owner": "test-owner",
+        "project_id": null,
+        "file_id": "fixture",
+        "workbook_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scenario_id": "baseline",
+        "tool": "read_file"
+      },
+      "assumptions": [],
+      "authority": "workbook_cached",
+      "value": "20.5",
+      "unit": "kWh/(m2a)"
+    }],
+    "unresolved": [],
+    "limitations": ["Validation binds these statements to recorded evidence and identity; it is not certification or a general semantic truth check."],
+    "content_hash": "1adcf0675450d5c5ab207bc81a5d146c9e202bcc611b545a05362067b932c3f2"
+  }
+}

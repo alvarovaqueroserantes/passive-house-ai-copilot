@@ -1,0 +1,69 @@
+{
+  "name": "golden_vector",
+  "note": "Golden vector: one Building + Climate fixture evaluated by the Python engine (ai-svc/app/engine.py). Expected values are from the Python canonical engine, originally reconciled with a since-removed Rust port. Tolerance: +/-1%.",
+  "tolerance_pct": 1.0,
+  "expected": {
+    "h_t": 59.667,
+    "h_v": 10.37,
+    "specific_heating_demand_kwh_m2": 26.86,
+    "specific_cooling_demand_kwh_m2": 13.27,
+    "heating_load_w_m2": 18.38,
+    "overheating_frequency_pct": 37.0,
+    "per_demand_kwh_m2a": 63.9
+  },
+  "building": {
+    "treated_floor_area": 100.0,
+    "net_volume": 250.0,
+    "clear_height": 2.5,
+    "indoor_temp_heating": 20.0,
+    "indoor_temp_cooling": 25.0,
+    "internal_gains": 2.1,
+    "spec_heat_capacity": 84.0,
+    "n50": 0.6,
+    "infiltration_e": 0.07,
+    "vent_design_ach": 0.4,
+    "hrv_effective": 0.8,
+    "dhw_demand": 15.0,
+    "household_electricity": 15.0,
+    "heating_spf": 2.5,
+    "dhw_spf": 2.3,
+    "pv_generation": 0.0,
+    "opaque_components": [
+      { "name": "Walls", "area": 150.0, "u_value": 0.13, "boundary": "exterior" },
+      { "name": "Roof", "area": 100.0, "u_value": 0.11, "boundary": "exterior" },
+      { "name": "Floor", "area": 100.0, "u_value": 0.14, "boundary": "ground" }
+    ],
+    "thermal_bridges": [
+      { "name": "Junctions", "psi": 0.01, "length": 60.0 }
+    ],
+    "windows": [
+      {
+        "name": "South glazing",
+        "area": 20.0,
+        "u_installed": 0.85,
+        "g_value": 0.5,
+        "frame_fraction": 0.3,
+        "shading_factor": 0.9,
+        "shading_horizon": 1.0,
+        "shading_overhang": 1.0,
+        "shading_reveal": 1.0,
+        "orientation": "south"
+      }
+    ]
+  },
+  "climate": {
+    "id": "SYN-GOLDEN",
+    "country": "XX",
+    "name": "Synthetic Golden",
+    "lat": 50.0,
+    "lon": 0.0,
+    "ext_temp": [0.0, 1.0, 4.0, 8.0, 13.0, 17.0, 19.0, 18.0, 14.0, 9.0, 4.0, 1.0],
+    "rad_north": [10, 15, 25, 35, 45, 50, 48, 40, 30, 20, 12, 8],
+    "rad_east": [15, 25, 45, 70, 95, 105, 100, 85, 60, 35, 18, 12],
+    "rad_south": [35, 55, 80, 95, 105, 110, 108, 100, 85, 60, 40, 30],
+    "rad_west": [15, 25, 45, 70, 95, 105, 100, 85, 60, 35, 18, 12],
+    "rad_horizontal": [20, 35, 65, 100, 135, 150, 145, 120, 85, 50, 25, 15],
+    "dewpoint": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "heating_design_temp": -10.0
+  }
+}

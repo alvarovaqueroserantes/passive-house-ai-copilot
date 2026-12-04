@@ -1,0 +1,4674 @@
+{
+ "workbook": "ai-svc/phpp-graph/data/PHPP_EN_V10.6_Variants_AKTUELL.xlsx",
+ "read_on": "2026-08-23",
+ "method": "openpyxl read_only; values from data_only=True, formulas from a second data_only=False read; data validations from the sheet XML; reachability from phpp_brain.get_session compiled graph (589,838 nodes): forward_cone of Verification!T11 with EVERY cell of Verification!Z:BT rows 36-56 and 61-78 tested for membership, membership_forward_cone as the stronger probe, networkx shortest_path / all_simple_paths on session.graph.graph for the routes. No LibreOffice recalc, no write.",
+ "motivation": "conversation 787d964f7cff turn 3: 'check it against the EnerPHit component method instead of Classic' — check_compliance only reads column K, which follows Verification!T11.",
+ "selector": {
+  "cell": "Verification!T11",
+  "defined_name": "Nachweis_Zertifizierungstyp",
+  "label_cell": {
+   "cell": "Verification!T10",
+   "value": "Planned energy standard"
+  },
+  "value": "30-BODYE Low Energy Building",
+  "data_validation": {
+   "type": "list",
+   "formula1": "PHPP_Daten_Zertifizierungstyp",
+   "resolves_to": "Data!$A$123:$A$127",
+   "source": "xl/worksheets/sheet2.xml <dataValidation sqref=\"T11\">"
+  },
+  "options": [
+   {
+    "cell": "Data!A123",
+    "value": "10-Passive House",
+    "name_cell": {
+     "cell": "Data!C123",
+     "value": "Passive House"
+    },
+    "index_cell": {
+     "cell": "Data!B123",
+     "value": 1
+    }
+   },
+   {
+    "cell": "Data!A124",
+    "value": null,
+    "formula": "=IF(Verification!AC9=1,\"\",\"21-\"&C124 &\" (Component method)\")",
+    "name_cell": {
+     "cell": "Data!C124",
+     "value": "EnerPHit",
+     "formula": "=\"EnerPHit\"&IFERROR(IF(AND(Areas!FU39>=0.25,Climate!AA51<5),\"+i\",\"\"),\"\")"
+    },
+    "index_cell": {
+     "cell": "Data!B124",
+     "value": 2
+    }
+   },
+   {
+    "cell": "Data!A125",
+    "value": null,
+    "formula": "=IF(Verification!AC9=1,\"\",\"22-\"&C124&\" (Energy demand method)\")",
+    "name_cell": {
+     "cell": "Data!C125",
+     "value": "BODYE Low Energy Building"
+    },
+    "index_cell": {
+     "cell": "Data!B125",
+     "value": 3
+    }
+   },
+   {
+    "cell": "Data!A126",
+    "value": "30-BODYE Low Energy Building",
+    "name_cell": {
+     "cell": "Data!C126",
+     "value": "Energy balance calculation"
+    },
+    "index_cell": {
+     "cell": "Data!B126",
+     "value": 4
+    }
+   },
+   {
+    "cell": "Data!A127",
+    "value": "40-Other",
+    "name_cell": null,
+    "index_cell": null
+   }
+  ],
+  "enerphit_option_strings_when_retrofit": {
+   "note": "Data!A124/A125 are formulas that return \"\" while Verification!AC9=1 (new building). Derived from the formula text and Data!C124's current value, not observed: ",
+   "21": "21-EnerPHit (Component method)",
+   "22": "22-EnerPHit (Energy demand method)",
+   "plus_i_variant_cell": {
+    "cell": "Data!C124",
+    "value": "EnerPHit",
+    "formula": "=\"EnerPHit\"&IFERROR(IF(AND(Areas!FU39>=0.25,Climate!AA51<5),\"+i\",\"\"),\"\")"
+   }
+  },
+  "decoded_by": {
+   "standard_index": {
+    "cell": "Verification!AC11",
+    "value": 3,
+    "formula": "=VALUE(LEFT(T11,1))",
+    "meaning": "1 Passive House, 2 EnerPHit, 3 BODYE Low Energy Building, 4 Other; criteria column = AC11*2 within AL:AT"
+   },
+   "method_code": {
+    "cell": "Verification!AD11",
+    "value": 30,
+    "formula": "=VALUE(LEFT(T11,2))",
+    "meaning": "10 PH, 21 EnerPHit component method, 22 EnerPHit energy demand method, 30 BODYE LEB, 40 Other"
+   },
+   "is_component_method": {
+    "cell": "Verification!AA18",
+    "value": false,
+    "formula": "=AD11=21",
+    "label_cell": {
+     "cell": "Verification!Z18",
+     "value": "EnerPHit nach Bauteilverfahren?"
+    }
+   },
+   "is_enerphit": {
+    "cell": "Verification!AA19",
+    "value": false,
+    "formula": "=AC11=2",
+    "label_cell": {
+     "cell": "Verification!Z19",
+     "value": "EnerPhit?"
+    }
+   },
+   "component_method_masks_heating_row": {
+    "cell": "Verification!AG36",
+    "value": false,
+    "formula": "=AD11=21",
+    "label_cell": {
+     "cell": "Verification!AF36",
+     "value": "Bauteilverfahren?"
+    }
+   },
+   "plus_or_premium": {
+    "cell": "Verification!AA14",
+    "value": false,
+    "formula": "=AND(OR(AC11=1,AC11=2),OR(AC14=2,AC14=3))",
+    "label_cell": {
+     "cell": "Verification!Z14",
+     "value": "plus oder premium?"
+    }
+   }
+  },
+  "gate": {
+   "cell": "Verification!W11",
+   "value": null,
+   "formula": "=IF(T11=\"\",Data!$A$672,IF(AND(AC9=1,AC11=2),\"EnerPHit is only possible for retrofits\",\"\"))",
+   "meaning": "error text shown when EnerPHit is selected on a new building"
+  },
+  "title_cell": {
+   "cell": "Verification!E2",
+   "value": "BODYE Low Energy Building-Verification",
+   "formula": "=IF(AC11=4,\"PHPP-\",\"\")&INDEX(Data!C123:C126,AC11)&IF(AC11=4,\"\",\"-Verification\"&IF(AC9=3,\" (staged)\",\"\"))"
+  },
+  "verdict_label_cell": {
+   "cell": "Verification!K83",
+   "value": "BODYE Low Energy Building?  ",
+   "formula": "=IF(AC11=4,\"\",RIGHT(T11,LEN(T11)-3)&IF(LEFT(T11)=\"3\",\"?  \",\" \"&INDEX(Data!R77:R79,AC14)&\"?  \"))"
+  },
+  "overall_verdict_cell": {
+   "cell": "Verification!N83",
+   "value": "No",
+   "formula": "=IF(AC11=4,\"-\",IF(COUNTIF(N36,\"\")+COUNTIF(N39:N41,\"\")+COUNTIF(N43,\"\")+COUNTIF(N53,\"\")+COUNTIF(N55,\"\")+COUNTIF(N61:N78,\"\")>0,\"\",IF(COUNTIF(N36,Data!$C$318)+COUNTIF(N39:N41,Data!$C$318)+COUNTIF(N43,Data!$C$318)+COUNTIF(N53,Data!$C$318)+COUNTIF(N55,Data!$C$318)+COUNTIF(N61:N78,Data!$C$318)>0,Data!$C$318,Data!$C$319)))"
+  },
+  "prerequisite_new_build_or_retrofit": {
+   "cell": "Verification!T9",
+   "defined_name": "Nachweis_Neubau_Modernisierung",
+   "value": "1-New building",
+   "data_validation": {
+    "type": "list",
+    "formula1": "PHPP_Daten_Neubau_Modernisierung",
+    "resolves_to": "Data!$H$123:$H$125"
+   },
+   "options": [
+    {
+     "cell": "Data!H123",
+     "value": "1-New building"
+    },
+    {
+     "cell": "Data!H124",
+     "value": "2-Retrofit"
+    },
+    {
+     "cell": "Data!H125",
+     "value": "3-Staged retrofit"
+    }
+   ],
+   "decoded_by": {
+    "cell": "Verification!AC9",
+    "value": 1,
+    "formula": "=VALUE(LEFT(T9,1))"
+   }
+  },
+  "class_selector": {
+   "cell": "Verification!T14",
+   "defined_name": "Nachweis_Klasse",
+   "value": "10-Classic | PER (renewable)",
+   "label_cell": {
+    "cell": "Verification!T13",
+    "value": "Class | Primary energy method"
+   },
+   "data_validation": {
+    "type": "list",
+    "formula1": "PHPP_Daten_Klassen_und_PEVerfahren",
+    "resolves_to": "Data!$P$76:$P$81"
+   },
+   "options": [
+    {
+     "cell": "Data!P77",
+     "value": null,
+     "formula": "=IF(Verification!AC11<3,\"30-Premium | PER (renewable)\",\"\")"
+    },
+    {
+     "cell": "Data!P78",
+     "value": null,
+     "formula": "=IF(Verification!AC11<3,\"20-Plus | PER (renewable)\",\"\")"
+    },
+    {
+     "cell": "Data!P79",
+     "value": "10-PER (renewable)",
+     "formula": "=\"10-\"&IF(Verification!AC11<3,\"Classic | \",\"\")&\"PER (renewable)\""
+    },
+    {
+     "cell": "Data!P80",
+     "value": null
+    },
+    {
+     "cell": "Data!P81",
+     "value": "11-PE (non-renewable)",
+     "formula": "=\"11-\"&IF(Verification!AC11<3,\"Classic | \",\"\")&\"PE (non-renewable)\""
+    }
+   ],
+   "decoded_by": {
+    "class_index": {
+     "cell": "Verification!AC14",
+     "value": 1,
+     "formula": "=VALUE(LEFT(T14,1))",
+     "meaning": "1 Classic, 2 Plus, 3 Premium"
+    },
+    "method_code": {
+     "cell": "Verification!AD14",
+     "value": 10,
+     "formula": "=VALUE(LEFT(T14,2))",
+     "meaning": "10/20/30 PER method by class, 11 PE method"
+    },
+    "pe_method": {
+     "cell": "Verification!AA15",
+     "value": false,
+     "formula": "=AD14=11"
+    },
+    "per_method": {
+     "cell": "Verification!AA16",
+     "value": true,
+     "formula": "=NOT(AA15)"
+    }
+   },
+   "check": {
+    "cell": "Verification!W14",
+    "value": null,
+    "formula": "=IF(COUNTIF(Data!Q77:Q81,LEFT(T14,2))=0,\"Update selection\",\"\")"
+   },
+   "class_names": [
+    {
+     "cell": "Data!O77",
+     "value": "1-Classic"
+    },
+    {
+     "cell": "Data!O78",
+     "value": "2-Plus"
+    },
+    {
+     "cell": "Data!O79",
+     "value": "3-Premium"
+    },
+    {
+     "cell": "Data!O80",
+     "value": "0-BODYE Low Energy Building"
+    }
+   ]
+  },
+  "pe_criterion_selector": {
+   "cell": "Verification!T16",
+   "defined_name": "Nachweis_PE_Kriterium_Auswahl",
+   "value": "1-Standard",
+   "label_cell": {
+    "cell": "Verification!T15",
+    "value": "Primary energy demand criterion"
+   },
+   "data_validation": {
+    "type": "list",
+    "formula1": "PHPP_Daten_PER_Bedarf_Art_Kriterium",
+    "resolves_to": "Data!$E$123:$E$124"
+   },
+   "options": [
+    {
+     "cell": "Data!E123",
+     "value": "1-Standard"
+    },
+    {
+     "cell": "Data!E124",
+     "value": "2-Project-specific",
+     "formula": "=IF(OR(Verification!AC21=10,Verification!AC21=20),\"2-Project-specific\",\"\")"
+    }
+   ],
+   "decoded_by": {
+    "index": {
+     "cell": "Verification!AC16",
+     "value": 1,
+     "formula": "=VALUE(LEFT(T16,1))"
+    },
+    "standard_criteria": {
+     "cell": "Verification!AE16",
+     "value": true,
+     "formula": "=AC16<>2"
+    }
+   }
+  },
+  "direct_dependents": [
+   "Overview!C23",
+   "Verification!AC11",
+   "Verification!AD11",
+   "Verification!K83",
+   "Verification!W11"
+  ],
+  "forward_cone_in_compiled_graph": {
+   "measured_by": "phpp_bridge.forward_cone(session.graph, [\"Verification!T11\"]) on the compiled graph of this workbook (scratch probe, 2026-08-23); counts are graph measurements, not cell values",
+   "total_cells": 1181,
+   "on_verification": 281,
+   "by_sheet_nonzero": {
+    "Areas": 403,
+    "Verification": 281,
+    "PER": 263,
+    "Variants": 72,
+    "Overview": 59,
+    "Climate": 20,
+    "Data": 11,
+    "Summer": 8,
+    "Check": 5,
+    "Heating load": 5,
+    "Cooling": 4,
+    "Heating": 4
+   },
+   "reaches_kpi_value_cells": false,
+   "kpi_cells_checked_absent": [
+    "Verification!I36",
+    "Verification!I37",
+    "Verification!I39",
+    "Verification!I40",
+    "Verification!I41",
+    "Verification!I43",
+    "Verification!I53",
+    "Verification!I55",
+    "Verification!I61",
+    "Verification!I72",
+    "Verification!I75",
+    "Verification!I77",
+    "PER!V68",
+    "PER!X68",
+    "Heating!Q78",
+    "Areas!P29"
+   ],
+   "only_I_cell_reached": "Verification!I56",
+   "limit_and_verdict_cells_reached": [
+    "Verification!K36",
+    "Verification!K43",
+    "Verification!K55",
+    "Verification!K61",
+    "Verification!K77",
+    "Verification!N36",
+    "Verification!N43",
+    "Verification!N55",
+    "Verification!N61",
+    "Verification!N77",
+    "Verification!N83",
+    "Verification!AB80"
+   ],
+   "first_hop_outside_verification": {
+    "Check!F135": "=NOT(AND(Verification!AC11=2, Ventilation!M23>0.6,Ventilation!M23<=1))",
+    "Climate!AH54": "=IF(Verification!AC11=1,9.12,15)",
+    "Data!P77": "=IF(Verification!AC11<3,\"30-Premium | PER (renewable)\",\"\")",
+    "Data!P78": "=IF(Verification!AC11<3,\"20-Plus | PER (renewable)\",\"\")",
+    "Data!P79": "=\"10-\"&IF(Verification!AC11<3,\"Classic | \",\"\")&\"PER (renewable)\"",
+    "Data!P81": "=\"11-\"&IF(Verification!AC11<3,\"Classic | \",\"\")&\"PE (non-renewable)\"",
+    "PER!AR97": "=Verification!AC11",
+    "PER!AT97": "=IF(Verification!AC11=2,Data!C124,Data!C123)",
+    "PER!AR98": "=Verification!AA18",
+    "PER!AE137": "=Verification!AA19",
+    "Overview!B90": "=IF(Verification!AC11=2,\"Characteristic values according to \"&RIGHT(INDEX(Data!A123:A126,Verification!AC11),LEN(INDEX(Data!A123:A126,Verification!AC11))-2),\"Mean quality for building components\")",
+    "Data!A9": "=INDEX(B123:C126,MATCH(Verification!AC11,B123:B126),2)&\" with \"&A5&\" \"&B5&\" \"&D5"
+   }
+  }
+ },
+ "zone_cell": "Climate!D13",
+ "zone": {
+  "cell": "Climate!D13",
+  "value": "3: Cool-temperate",
+  "formula": "=IF(Z24,IF(NOT($Z$18=FALSE),AA51&\": \"&AB51,Data!B376),\"\")",
+  "data_validation": null,
+  "note": "A formula, not an input: '<index>: <name>'. The leading character is Climate!AA51, the zone index 1..7.",
+  "label_cell": {
+   "cell": "Climate!C13",
+   "value": "Climate zone:"
+  },
+  "index_cell": {
+   "cell": "Climate!AA51",
+   "value": 3,
+   "formula": "=IF(AA49<AF51,AA49,IF(AA50>AF51,AA50,AF51))",
+   "label_cell": {
+    "cell": "Climate!Z51",
+    "value": "Klimazone"
+   }
+  },
+  "name_cell": {
+   "cell": "Climate!AB51",
+   "value": "Cool-temperate",
+   "formula": "=VLOOKUP(AA51,AF47:AG53,2,0)"
+  },
+  "heating_zone": {
+   "cell": "Climate!AA49",
+   "value": 3,
+   "formula": "=IF(AA47>AH47,AF47,IF(AA47>AH48,AF48,IF(AA47>AH49,AF49,IF(AA47>AH50,AF50,AF51))))",
+   "label_cell": {
+    "cell": "Climate!Z49",
+    "value": "Heizklima"
+   }
+  },
+  "cooling_zone": {
+   "cell": "Climate!AA50",
+   "value": 5,
+   "formula": "=IF(AA48>AH53,AF53,IF(AA48>AH52,AF52,AF51))",
+   "label_cell": {
+    "cell": "Climate!Z50",
+    "value": "Kuehlklima"
+   }
+  },
+  "heating_indicator": {
+   "cell": "Climate!AA47",
+   "value": 33.376543999999996,
+   "formula": "=AM42-AA45",
+   "label_cell": {
+    "cell": "Climate!Z47",
+    "value": "HeizKlimazonenindikator"
+   }
+  },
+  "cooling_indicator": {
+   "cell": "Climate!AA48",
+   "value": 49.6,
+   "formula": "=AM43+AA46",
+   "label_cell": {
+    "cell": "Climate!Z48",
+    "value": "KuehlKlimazonenindikator"
+   }
+  },
+  "heating_thresholds": {
+   "1": {
+    "cell": "Climate!AH47",
+    "value": 118
+   },
+   "2": {
+    "cell": "Climate!AH48",
+    "value": 53.8
+   },
+   "3": {
+    "cell": "Climate!AH49",
+    "value": 27
+   },
+   "4": {
+    "cell": "Climate!AH50",
+    "value": -4
+   }
+  },
+  "cooling_thresholds": {
+   "6": {
+    "cell": "Climate!AH52",
+    "value": 118
+   },
+   "7": {
+    "cell": "Climate!AH53",
+    "value": 139.5
+   }
+  },
+  "zone_names": {
+   "1": {
+    "cell": "Climate!AG47",
+    "value": "Arctic",
+    "formula": "=Data!C261"
+   },
+   "2": {
+    "cell": "Climate!AG48",
+    "value": "Cold",
+    "formula": "=Data!C262"
+   },
+   "3": {
+    "cell": "Climate!AG49",
+    "value": "Cool-temperate",
+    "formula": "=Data!C263"
+   },
+   "4": {
+    "cell": "Climate!AG50",
+    "value": "Warm-temperate",
+    "formula": "=Data!C264"
+   },
+   "5": {
+    "cell": "Climate!AG51",
+    "value": "Warm",
+    "formula": "=Data!C265"
+   },
+   "6": {
+    "cell": "Climate!AG52",
+    "value": "Hot",
+    "formula": "=Data!C266"
+   },
+   "7": {
+    "cell": "Climate!AG53",
+    "value": "Very hot",
+    "formula": "=Data!C267"
+   }
+  },
+  "zone_names_source": [
+   {
+    "cell": "Data!C261",
+    "value": "Arctic"
+   },
+   {
+    "cell": "Data!C262",
+    "value": "Cold"
+   },
+   {
+    "cell": "Data!C263",
+    "value": "Cool-temperate"
+   },
+   {
+    "cell": "Data!C264",
+    "value": "Warm-temperate"
+   },
+   {
+    "cell": "Data!C265",
+    "value": "Warm"
+   },
+   {
+    "cell": "Data!C266",
+    "value": "Hot"
+   },
+   {
+    "cell": "Data!C267",
+    "value": "Very hot"
+   }
+  ],
+  "mirror_on_verification": {
+   "cell": "Verification!K11",
+   "value": "3: Cool-temperate",
+   "formula": "=Climate!D13",
+   "defined_name": "Output_Klimazone"
+  },
+  "fallback_text_cell": {
+   "cell": "Data!B376",
+   "value": "N/A"
+  },
+  "climate_dataset_selector": {
+   "cell": "Climate!D12",
+   "value": "NL0003c-De Bilt",
+   "data_validation": "list $AU$69:$AU$175"
+  },
+  "index_expression_used_by_verification": "VALUE(LEFT(Climate!$D$13,1))  (rows 36 and 61-78) / LEFT(Climate!$D$13,1) (coerced by INDEX)"
+ },
+ "standard_columns": {
+  "passive_house": {
+   "criteria_column": "AM",
+   "alternative_column": "AN",
+   "header": {
+    "cell": "Verification!AM33",
+    "value": "10-Passive House",
+    "formula": "=Data!A123"
+   },
+   "index_in_AL_AT": 2
+  },
+  "enerphit": {
+   "criteria_column": "AO",
+   "alternative_column": "AP",
+   "header": {
+    "cell": "Verification!AO33",
+    "value": "2-EnerPHit"
+   },
+   "index_in_AL_AT": 4
+  },
+  "bodye_low_energy_building": {
+   "criteria_column": "AQ",
+   "alternative_column": "AR",
+   "header": {
+    "cell": "Verification!AQ33",
+    "value": "30-BODYE Low Energy Building",
+    "formula": "=Data!A126"
+   },
+   "index_in_AL_AT": 6
+  },
+  "other": {
+   "criteria_column": "AS",
+   "alternative_column": "AT",
+   "header": {
+    "cell": "Verification!AS33",
+    "value": "40-Other",
+    "formula": "=Data!A127"
+   },
+   "index_in_AL_AT": 8
+  }
+ },
+ "selection_pattern": {
+  "Z": "=INDEX(AL{r}:AT{r},1,$AC$11*2)",
+  "AA": "=INDEX(AM{r}:AT{r},1,$AC$11*2)",
+  "K": "=IF(ISNUMBER(Z{r}),ROUND(Z{r},d),Z{r})",
+  "L": "=IF(OR(AA{r}=0,AA{r}=\"-\"),\"-\",ROUND(AA{r},d))"
+ },
+ "criteria": {
+  "specific_heating_demand": {
+   "value_cell": "Verification!I36",
+   "value": 80.98774080038167,
+   "value_formula": "=IF(ISNUMBER(Heating!Q78),Heating!Q78,\"\")",
+   "label": "Heating demand",
+   "unit": "kWh/(m²a)",
+   "comparator_cell": "Verification!J36",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K36",
+   "active_limit": 30,
+   "active_limit_formula": "=IF(ISNUMBER(Z36),ROUND(Z36,0),Z36)",
+   "selected_limit_cell": "Verification!Z36",
+   "selected_limit": 30,
+   "formula": "=INDEX(AL36:AT36,1,$AC$11*2)",
+   "verdict_cell": "Verification!N36",
+   "verdict": "No",
+   "verdict_formula": "=IF(COUNT(K36:K37)=0,\"-\",IF(I36=\"\",\"\",IF(AD36,Data!$C$319,Data!$C$318)))",
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM36",
+      "value": 15
+     },
+     "alternative": {
+      "cell": "Verification!AN36",
+      "value": "-"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO36",
+      "value": 25,
+      "formula": "=IF(AG36,\"-\",INDEX($AV$36:$BB$36,1,VALUE(LEFT(Climate!D13,1))))"
+     },
+     "alternative": {
+      "cell": "Verification!AP36",
+      "value": null
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ36",
+      "value": 30
+     },
+     "alternative": {
+      "cell": "Verification!AR36",
+      "value": null
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS36",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AT36",
+      "value": "-"
+     }
+    }
+   },
+   "alternative_limit_cell": "Verification!L36",
+   "alternative_limit": "-",
+   "alternative_limit_formula": "=IF(OR(AA36=0,AA36=\"-\"),\"-\",ROUND(AA36,0))",
+   "selected_alternative_cell": "Verification!AA36",
+   "selected_alternative": 0,
+   "selected_alternative_formula": "=INDEX(AM36:AT36,1,$AC$11*2)",
+   "enerphit_per_zone": {
+    "1": {
+     "cell": "Verification!AV36",
+     "value": 35
+    },
+    "2": {
+     "cell": "Verification!AW36",
+     "value": 30
+    },
+    "3": {
+     "cell": "Verification!AX36",
+     "value": 25
+    },
+    "4": {
+     "cell": "Verification!AY36",
+     "value": 20
+    },
+    "5": {
+     "cell": "Verification!AZ36",
+     "value": 15
+    },
+    "6": {
+     "cell": "Verification!BA36",
+     "value": 15
+    },
+    "7": {
+     "cell": "Verification!BB36",
+     "value": 15
+    }
+   },
+   "enerphit_zone_headers": {
+    "1": "1-arktisch",
+    "2": "2-kalt",
+    "3": "3-kühl-gemäßigt",
+    "4": "4-warm-gemäßigt",
+    "5": "5-warm",
+    "6": "6-heiß",
+    "7": "7-sehr heiß"
+   },
+   "group_verdict_cell": {
+    "cell": "Verification!AD36",
+    "value": false,
+    "formula": "=OR(AND(COUNTIF(AB36:AB37,Data!$C$319)>0,COUNTIF(AB36:AB37,Data!$C$318)=0,COUNTIF(AB36:AB37,\"\")=0),AND(COUNTIF(AC36:AC37,Data!$C$319)>0,COUNTIF(AC36:AC37,Data!$C$318)=0,COUNTIF(AC36:AC37,\"\")=0))"
+   },
+   "criterion_verdict_cell": {
+    "cell": "Verification!AB36",
+    "value": "No",
+    "formula": "=IF(K36=\"-\",\"-\",IF(NOT(ISNUMBER(I36)),\"\",IF(OR(AND(J36=\"≤\",ROUND(I36,0)<=K36),AND(J36=\"≥\",ROUND(I36,0)>=K36)),Data!$C$319,Data!$C$318)))"
+   },
+   "alternative_verdict_cell": {
+    "cell": "Verification!AC36",
+    "value": "-",
+    "formula": "=IF(L36=\"-\",\"-\",IF(NOT(ISNUMBER(I36)),\"\",IF(OR(AND(J36=\"≤\",ROUND(I36,0)<=L36),AND(J36=\"≥\",ROUND(I36,0)>=L36)),Data!$C$319,Data!$C$318)))"
+   },
+   "rounding": "ROUND(I36,0) vs K36"
+  },
+  "peak_heating_load": {
+   "value_cell": "Verification!I37",
+   "value": 31.491265161803383,
+   "value_formula": "=IF(I36<0.1,\"-\",IF(ISNUMBER('Heating load'!$Q$91),'Heating load'!$Q$91,\"\"))",
+   "label": "Heating load",
+   "unit": "W/m²",
+   "comparator_cell": "Verification!J37",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K37",
+   "active_limit": "-",
+   "active_limit_formula": "=IF(ISNUMBER(Z37),ROUND(Z37,0),Z37)",
+   "selected_limit_cell": "Verification!Z37",
+   "selected_limit": "-",
+   "formula": "=INDEX(AL37:AT37,1,$AC$11*2)",
+   "verdict_cell": "Verification!N37",
+   "verdict": null,
+   "verdict_formula": null,
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM37",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AN37",
+      "value": 10,
+      "formula": "=IF(I36=0,\"-\",10)"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO37",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AP37",
+      "value": null
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ37",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AR37",
+      "value": null
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS37",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AT37",
+      "value": "-"
+     }
+    }
+   },
+   "alternative_limit_cell": "Verification!L37",
+   "alternative_limit": "-",
+   "alternative_limit_formula": "=IF(OR(AA37=0,AA37=\"-\"),\"-\",ROUND(AA37,0))",
+   "selected_alternative_cell": "Verification!AA37",
+   "selected_alternative": 0,
+   "selected_alternative_formula": "=INDEX(AM37:AT37,1,$AC$11*2)",
+   "note": "Only Passive House has a heating-load ALTERNATIVE (AN37). EnerPHit (AO37/AP37) and BODYE LEB carry '-' / blank: no load criterion, no alternative.",
+   "criterion_verdict_cell": {
+    "cell": "Verification!AB37",
+    "value": "-",
+    "formula": "=IF(K37=\"-\",\"-\",IF(NOT(ISNUMBER(I37)),\"\",IF(OR(AND(J37=\"≤\",ROUND(I37,0)<=K37),AND(J37=\"≥\",ROUND(I37,0)>=K37)),Data!$C$319,Data!$C$318)))"
+   },
+   "alternative_verdict_cell": {
+    "cell": "Verification!AC37",
+    "value": "-",
+    "formula": "=IF(L37=\"-\",\"-\",IF(NOT(ISNUMBER(I37)),\"\",IF(OR(AND(J37=\"≤\",ROUND(I37,0)<=L37),AND(J37=\"≥\",ROUND(I37,0)>=L37)),Data!$C$319,Data!$C$318)))"
+   }
+  },
+  "cooling_demand": {
+   "value_cell": "Verification!I39",
+   "value": "-",
+   "value_formula": "=IF(NOT($AB$30),\"-\",IF(AND(AB30,ISNUMBER(Cooling!Q88),ISNUMBER('Cooling units'!R82),ISNUMBER(Climate!E32)),Cooling!Q88+'Cooling units'!R82,\"\"))",
+   "label": "Cooling & dehum. demand",
+   "unit": "kWh/(m²a)",
+   "comparator_cell": "Verification!J39",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K39",
+   "active_limit": "-",
+   "active_limit_formula": "=IF(AND(OR(ISNUMBER(Z39),ISNUMBER(AA39)),MAX(Z39,AA39)<>0),MAX(Z39,AA39),IF(AND(Z39=\"-\",AA39=\"-\"),\"-\",\"\"))",
+   "selected_limit_cell": "Verification!Z39",
+   "selected_limit": "-",
+   "formula": "=INDEX(AL39:AT39,1,$AC$11*2)",
+   "verdict_cell": "Verification!N39",
+   "verdict": "-",
+   "verdict_formula": "=IF(K39=\"\",\"\",IF(K39=\"-\",\"-\",IF(NOT(ISNUMBER(I39)),\"\",IF(OR(AND(J39=\"≤\",ROUND(I39,0)<=K39),AND(J39=\"≥\",ROUND(I39,0)>=K39)),Data!$C$319,Data!$C$318))))",
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM39",
+      "value": "-",
+      "formula": "=IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(15+Climate!R49),ROUND(15+Climate!R49,0),\"\"),\"-\"))"
+     },
+     "alternative": {
+      "cell": "Verification!AN39",
+      "value": "-",
+      "formula": "=IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(Climate!T47),ROUND(Climate!T47,0),\"\"),\"-\"))"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO39",
+      "value": "-",
+      "formula": "=IF(AG36,\"-\",IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(15+Climate!R49),ROUND(15+Climate!R49,0),\"\"),\"-\")))"
+     },
+     "alternative": {
+      "cell": "Verification!AP39",
+      "value": "-",
+      "formula": "=IF(AG36,\"-\",IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(Climate!T47),ROUND(Climate!T47,0),\"\"),\"-\")))"
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ39",
+      "value": "-",
+      "formula": "=IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(AM39+AN39),MAX(AM39,AN39)+15,\"\"),\"-\"))"
+     },
+     "alternative": {
+      "cell": "Verification!AR39",
+      "value": "-"
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS39",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AT39",
+      "value": "-"
+     }
+    }
+   },
+   "alternative_limit_cell": "Verification!L39",
+   "alternative_limit": null,
+   "alternative_limit_formula": null,
+   "selected_alternative_cell": "Verification!AA39",
+   "selected_alternative": "-",
+   "selected_alternative_formula": "=INDEX(AM39:AT39,1,$AC$11*2)",
+   "mechanical_cooling_flag": {
+    "cell": "Verification!AB30",
+    "value": false,
+    "formula": "=N30=\"x\"",
+    "label_cell": {
+     "cell": "Verification!AB29",
+     "value": "mechanische Kühlung"
+    }
+   },
+   "nonstandard_boundary_flag": {
+    "cell": "Verification!AG39",
+    "value": false,
+    "formula": "=OR(SummVent!N103<>12,N28<>25)",
+    "label_cell": {
+     "cell": "Verification!AF39",
+     "value": "Randbedingungen Kühlen+Entfeuchten nicht Standard?"
+    }
+   },
+   "note": "All '-' on this file: no mechanical cooling (Verification!N30 not 'x'). With cooling: PH/EnerPHit = ROUND(15+Climate!R49,0), alternative Climate!T47; BODYE LEB = MAX(AM39,AN39)+15; component method masks the EnerPHit column via AG36."
+  },
+  "overheating_frequency": {
+   "value_cell": "Verification!I40",
+   "value": 0.273972602739726,
+   "value_formula": "=IF(AB30,\"-\",IF(ISNUMBER(Summer!I62),Summer!I62*100,\"\"))",
+   "label": "Frequency of overheating (> 25 °C)",
+   "unit": "%",
+   "comparator_cell": "Verification!J40",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K40",
+   "active_limit": 10,
+   "active_limit_formula": "=IF(ISNUMBER(Z40),ROUND(Z40,0),Z40)",
+   "selected_limit_cell": "Verification!Z40",
+   "selected_limit": 10,
+   "formula": "=INDEX(AL40:AT40,1,$AC$11*2)",
+   "verdict_cell": "Verification!N40",
+   "verdict": "Yes",
+   "verdict_formula": "=IF(K40=\"\",\"\",IF(K40=\"-\",\"-\",IF(NOT(ISNUMBER(I40)),\"\",IF(OR(AND(J40=\"≤\",ROUND(I40,0)<=K40),AND(J40=\"≥\",ROUND(I40,0)>=K40)),Data!$C$319,Data!$C$318))))",
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM40",
+      "value": 10,
+      "formula": "=IF($AB$30,$AW$40,$AV$40)"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO40",
+      "value": 10,
+      "formula": "=IF($AB$30,$AW$40,$AV$40)"
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ40",
+      "value": 10,
+      "formula": "=IF($AB$30,$AW$40,$AV$40)"
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS40",
+      "value": "-"
+     }
+    }
+   },
+   "source_cells": {
+    "without_cooling": {
+     "cell": "Verification!AV40",
+     "value": 10,
+     "formula": "=IF(N28<>25,\"\",10)"
+    },
+    "with_cooling": {
+     "cell": "Verification!AW40",
+     "value": "-"
+    }
+   }
+  },
+  "humidity_frequency": {
+   "value_cell": "Verification!I41",
+   "value": 0.273972602739726,
+   "value_formula": "=IF(AB30,IF(ISNUMBER(SummVent!R66),SummVent!R66*100,\"\"),IF(ISNUMBER(SummVent!L66),SummVent!L66*100,\"\"))",
+   "label": "Frequency of excessively high humidity (> 12 g/kg)",
+   "unit": "%",
+   "comparator_cell": "Verification!J41",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K41",
+   "active_limit": 20,
+   "active_limit_formula": "=IF(ISNUMBER(Z41),ROUND(Z41,0),Z41)",
+   "selected_limit_cell": "Verification!Z41",
+   "selected_limit": 20,
+   "formula": "=INDEX(AL41:AT41,1,$AC$11*2)",
+   "verdict_cell": "Verification!N41",
+   "verdict": "Yes",
+   "verdict_formula": "=IF(K41=\"\",\"\",IF(K41=\"-\",\"-\",IF(NOT(ISNUMBER(I41)),\"\",IF(OR(AND(J41=\"≤\",ROUND(I41,0)<=K41),AND(J41=\"≥\",ROUND(I41,0)>=K41)),Data!$C$319,Data!$C$318))))",
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM41",
+      "value": 20,
+      "formula": "=IF($AB$30,$AW$41,$AV$41)"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO41",
+      "value": 20,
+      "formula": "=IF($AB$30,$AW$41,$AV$41)"
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ41",
+      "value": 20,
+      "formula": "=IF($AB$30,$AW$41,$AV$41)"
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS41",
+      "value": "-"
+     }
+    }
+   },
+   "source_cells": {
+    "without_cooling": {
+     "cell": "Verification!AV41",
+     "value": 20,
+     "formula": "=IF(SummVent!N103<>12,\"\",20)"
+    },
+    "with_cooling": {
+     "cell": "Verification!AW41",
+     "value": 10
+    }
+   }
+  },
+  "airtightness_n50": {
+   "value_cell": "Verification!I43",
+   "value": 0.6,
+   "value_formula": "=IF(ISNUMBER(Ventilation!M23),Ventilation!M23,\"\")",
+   "label": "Pressurisation test result n50",
+   "unit": "1/h",
+   "comparator_cell": "Verification!J43",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K43",
+   "active_limit": 1,
+   "active_limit_formula": "=IF(ISNUMBER(Z43),ROUND(Z43,1),Z43)",
+   "selected_limit_cell": "Verification!Z43",
+   "selected_limit": 1,
+   "formula": "=INDEX(AL43:AT43,1,$AC$11*2)",
+   "verdict_cell": "Verification!N43",
+   "verdict": "Yes",
+   "verdict_formula": "=IF(K43=\"-\",\"-\",IF(NOT(ISNUMBER(I43)),\"\",IF(OR(AND(J43=\"≤\",ROUND(I43,1)<=K43),AND(J43=\"≥\",ROUND(I43,1)>=K43)),Data!$C$319,Data!$C$318)))",
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM43",
+      "value": 0.6
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO43",
+      "value": 1
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ43",
+      "value": 1
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS43",
+      "value": "-"
+     }
+    }
+   },
+   "rounding": "ROUND(I43,1) vs K43"
+  },
+  "primary_energy": {
+   "value_cell": "Verification!I53",
+   "value": 218.5835193033292,
+   "value_formula": "=IF(ISNUMBER(PER!X68),PER!X68,\"\")",
+   "label": "PE demand",
+   "unit": "kWh/(m²a)",
+   "comparator_cell": "Verification!J53",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K53",
+   "active_limit": "-",
+   "active_limit_formula": "=IF(ISNUMBER(Z53),ROUND(Z53,0),Z53)",
+   "selected_limit_cell": "Verification!Z53",
+   "selected_limit": "-",
+   "formula": "=INDEX(AL53:AT53,1,$AC$11*2)",
+   "verdict_cell": "Verification!N53",
+   "verdict": "-",
+   "verdict_formula": "=IF(K53=\"\",\"\",IF(K53=\"-\",\"-\",IF(NOT(ISNUMBER(I53)),\"\",IF(OR(AND(J53=\"≤\",ROUND(I53,0)<=K53),AND(J53=\"≥\",ROUND(I53,0)>=K53)),Data!$C$319,Data!$C$318))))",
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM53",
+      "value": "-",
+      "formula": "=IF(AA15,IF(AE16,AG53,BL53),\"-\")"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO53",
+      "value": "-",
+      "formula": "=IF(AA15,IF(AE16,AG53,BL53)+MAX((I36-15)*1.2,0)+IF(AB30,MAX(I39-MAX(AM39:AN39),0),0),\"-\")"
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ53",
+      "value": "-",
+      "formula": "=IF(AA15,IF(AE16,AG53,BL53),\"-\")"
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS53",
+      "value": "-"
+     }
+    }
+   },
+   "base_limit_cell": {
+    "cell": "Verification!AG53",
+    "value": 120,
+    "formula": "=IF(ISNUMBER(Data!E667),IF(Data!E667>0,Data!E667,120),120)"
+   },
+   "country_result_cell": {
+    "cell": "Data!E667",
+    "value": 0,
+    "formula": "=INDEX(E417:E666,MATCH($I$15,$A$417:$A$666,0))"
+   },
+   "note": "'-' on this file because the PER method is selected (AA15 FALSE). EnerPHit PE allowance formula is in AO53."
+  },
+  "per_demand": {
+   "value_cell": "Verification!I55",
+   "value": 119.42171659336289,
+   "value_formula": "=IF(ISNUMBER(PER!V68),PER!V68,\"\")",
+   "label": "PER demand",
+   "unit": "kWh/(m²a)",
+   "comparator_cell": "Verification!J55",
+   "comparator": "≤",
+   "active_limit_cell": "Verification!K55",
+   "active_limit": 75,
+   "active_limit_formula": "=IF(ISNUMBER(Z55),ROUND(Z55,0),Z55)",
+   "selected_limit_cell": "Verification!Z55",
+   "selected_limit": 75,
+   "formula": "=INDEX(AL55:AT55,1,$AC$11*2)",
+   "verdict_cell": "Verification!N55",
+   "verdict": "No",
+   "verdict_formula": "=IF(COUNT(K55:K56)=0,\"-\",IF(COUNTIF(I55:I56,\"\")>0,\"\",IF(AD55,Data!$C$319,Data!$C$318)))",
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM55",
+      "value": 60,
+      "formula": "=IF($AA$16,IF(OR(AE16,INDEX($AV$55:$AX$55,1,AC14)>INDEX($BM$55:$BO$55,1,AC14)),INDEX($AV$55:$AX$55,1,AC14),INDEX($BM$55:$BO$55,1,AC14)),\"-\")"
+     },
+     "alternative": {
+      "cell": "Verification!AN55",
+      "value": 75,
+      "formula": "=IF($AA$16,MAX(MIN(ROUND($I$55,0),INDEX($BB$55:$BD$55,1,1+(AC14-1)*$AA$14)+AM55),INDEX($BE$55:$BG$55,1,1+(AC14-1)*$AA$14)+AM55),\"-\")"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO55",
+      "value": 176,
+      "formula": "=IF($AA$16,IF(OR(AE16,INDEX($AY$55:$BA$55,1,AC14)>INDEX($BP$55:$BR$55,1,AC14)),INDEX($AY$55:$BA$55,1,AC14),INDEX($BP$55:$BR$55,1,AC14)),\"-\")"
+     },
+     "alternative": {
+      "cell": "Verification!AP55",
+      "value": 176,
+      "formula": "=IF($AA$16,MAX(MIN(ROUND($I$55,0),INDEX($BB$55:$BD$55,1,1+(AC14-1)*$AA$14)+AO55),INDEX($BE$55:$BG$55,1,1+(AC14-1)*$AA$14)+AO55),\"-\")"
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ55",
+      "value": 75,
+      "formula": "=IF($AA$16,IF(OR(AE16,BS55<75),75,BS55),\"-\")"
+     },
+     "alternative": {
+      "cell": "Verification!AR55",
+      "value": 90,
+      "formula": "=IF($AA$16,MAX(MIN(ROUND($I$55,0),INDEX($BB$55:$BD$55,1,1+(1-1)*$AA$14)+AQ55),INDEX($BE$55:$BG$55,1,1)+AQ55),\"-\")"
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS55",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AT55",
+      "value": "-"
+     }
+    }
+   },
+   "alternative_limit_cell": "Verification!L55",
+   "alternative_limit": 90,
+   "alternative_limit_formula": "=IF(I56=\"-\",\"-\",IF(OR(AA55=0,AA55=\"-\"),\"-\",ROUND(AA55,0)))",
+   "selected_alternative_cell": "Verification!AA55",
+   "selected_alternative": 90,
+   "selected_alternative_formula": "=INDEX(AM55:AT55,1,$AC$11*2)",
+   "class_index_used": "Verification!AC14",
+   "passive_house_by_class": {
+    "1": {
+     "cell": "Verification!AV55",
+     "value": 60
+    },
+    "2": {
+     "cell": "Verification!AW55",
+     "value": 45
+    },
+    "3": {
+     "cell": "Verification!AX55",
+     "value": 30
+    }
+   },
+   "passive_house_class_headers": {
+    "1": "1-Classic",
+    "2": "2-Plus",
+    "3": "3-Premium"
+   },
+   "enerphit_by_class": {
+    "1": {
+     "cell": "Verification!AY55",
+     "value": 176,
+     "formula": "=AV55+ROUNDUP(MAX($I$36-15,0)*PER!$AR$30+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+    },
+    "2": {
+     "cell": "Verification!AZ55",
+     "value": 111,
+     "formula": "=AW55+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+    },
+    "3": {
+     "cell": "Verification!BA55",
+     "value": 96,
+     "formula": "=AX55+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+    }
+   },
+   "enerphit_class_headers": {
+    "1": "1-Classic",
+    "2": "2-Plus",
+    "3": "3-Premium"
+   },
+   "enerphit_allowance_factor": {
+    "cell": "PER!AR30",
+    "value": 1.7499999999999998,
+    "formula": "=IF(SUM(AK20:AK28)>0,V30/SUM(AK20:AK28),\"\")",
+    "label_cell": {
+     "cell": "PER!AR28",
+     "value": "PER-Faktor"
+    },
+    "row_label": {
+     "cell": "PER!AQ30",
+     "value": "gewichtete Faktoren (inkl. Solarthermie+ Hilfsstrom) für Stromblatt:"
+    }
+   },
+   "surcharges_Zuschlaege": {
+    "1": {
+     "cell": "Verification!BB55",
+     "value": 15
+    },
+    "2": {
+     "cell": "Verification!BC55",
+     "value": 15
+    },
+    "3": {
+     "cell": "Verification!BD55",
+     "value": 15
+    }
+   },
+   "deductions_Abschlaege": {
+    "1": {
+     "cell": "Verification!BE55",
+     "value": 0
+    },
+    "2": {
+     "cell": "Verification!BF55",
+     "value": 0,
+     "formula": "=IF(ISNUMBER($AG$56),MAX(-BC55,-AZ56*$AG$56),0)"
+    },
+    "3": {
+     "cell": "Verification!BG55",
+     "value": 0,
+     "formula": "=IF(ISNUMBER($AG$56),MAX(-BD55,-BA56*$AG$56),0)"
+    }
+   },
+   "project_specific": {
+    "per_basis": {
+     "cell": "Verification!BL55",
+     "value": 52,
+     "formula": "=PER!CK68"
+    },
+    "pe_basis": {
+     "cell": "Verification!BL53",
+     "value": 120,
+     "formula": "=IF(PER!CM68<AG53,AG53,PER!CM68)"
+    },
+    "passive_house": {
+     "1": {
+      "cell": "Verification!BM55",
+      "value": 52,
+      "formula": "=BL55"
+     },
+     "2": {
+      "cell": "Verification!BN55",
+      "value": 37,
+      "formula": "=BL55-15"
+     },
+     "3": {
+      "cell": "Verification!BO55",
+      "value": 22,
+      "formula": "=BL55-30"
+     }
+    },
+    "enerphit": {
+     "1": {
+      "cell": "Verification!BP55",
+      "value": 168,
+      "formula": "=BL55+ROUNDUP(MAX($I$36-15,0)*PER!$AR$30+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     "2": {
+      "cell": "Verification!BQ55",
+      "value": 103,
+      "formula": "=BL55-15+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     "3": {
+      "cell": "Verification!BR55",
+      "value": 88,
+      "formula": "=BL55-30+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     }
+    },
+    "bodye_leb": {
+     "cell": "Verification!BS55",
+     "value": 67,
+     "formula": "=BL55+15"
+    }
+   },
+   "group_verdict_cell": {
+    "cell": "Verification!AD55",
+    "value": false,
+    "formula": "=OR(AND(COUNTIF(AB55:AB56,Data!$C$319)>0,COUNTIF(AB55:AB56,Data!$C$318)=0,COUNTIF(AB55:AB56,\"\")=0),AND(COUNTIF(AC55:AC56,Data!$C$319)>0,COUNTIF(AC55:AC56,Data!$C$318)=0,COUNTIF(AC55:AC56,\"\")=0))"
+   },
+   "criterion_verdict_cell": {
+    "cell": "Verification!AB55",
+    "value": "No",
+    "formula": "=IF(K55=\"-\",\"-\",IF(NOT(ISNUMBER(I55)),\"\",IF(OR(AND(J55=\"≤\",ROUND(I55,0)<=K55),AND(J55=\"≥\",ROUND(I55,0)>=K55)),Data!$C$319,Data!$C$318)))"
+   },
+   "alternative_verdict_cell": {
+    "cell": "Verification!AC55",
+    "value": "No",
+    "formula": "=IF(L55=\"-\",\"-\",IF(NOT(ISNUMBER(I55)),\"\",IF(OR(AND(J55=\"≤\",ROUND(I55,0)<=L55),AND(J55=\"≥\",ROUND(I55,0)>=L55)),Data!$C$319,Data!$C$318)))"
+   },
+   "rounding": "ROUND(I55,0) vs K55"
+  },
+  "renewable_generation": {
+   "value_cell": "Verification!I56",
+   "value": 0,
+   "value_formula": "=IF(AND(ISNUMBER(PER!V77),OR(AD14=10,AND(ISNUMBER(Areas!Z33),Areas!Z33>0))),PER!V77,IF(OR(AA14,SUM(PER!S73:S75)>0),\"\",\"-\"))",
+   "label": null,
+   "unit": "kWh/(m²a)",
+   "comparator_cell": "Verification!J56",
+   "comparator": "≥",
+   "active_limit_cell": "Verification!K56",
+   "active_limit": "-",
+   "active_limit_formula": "=IF(ISNUMBER(Z56),ROUND(Z56,0),Z56)",
+   "selected_limit_cell": "Verification!Z56",
+   "selected_limit": "-",
+   "formula": "=INDEX(AL56:AT56,1,$AC$11*2)",
+   "verdict_cell": "Verification!N56",
+   "verdict": null,
+   "verdict_formula": null,
+   "limit_table": {
+    "passive_house": {
+     "criterion": {
+      "cell": "Verification!AM56",
+      "value": "-",
+      "formula": "=IF($AA$16,INDEX(AV56:AX56,1,AC14),\"-\")"
+     },
+     "alternative": {
+      "cell": "Verification!AN56",
+      "value": "-",
+      "formula": "=IF(ISNUMBER($AG$56),IF($AA$16,IF(ISNUMBER(AM56),AM56,0)+ROUND((AN55-AM55)/$AG$56,0),\"-\"),IF($AA$14,\"\",\"-\"))"
+     }
+    },
+    "enerphit": {
+     "criterion": {
+      "cell": "Verification!AO56",
+      "value": "-",
+      "formula": "=IF($AA$16,INDEX(AY56:BA56,1,AC14),\"-\")"
+     },
+     "alternative": {
+      "cell": "Verification!AP56",
+      "value": "-",
+      "formula": "=IF(ISNUMBER($AG$56),IF($AA$16,IF(ISNUMBER(AO56),AO56,0)+ROUND((AP55-AO55)/$AG$56,0),\"-\"),IF($AA$14,\"\",\"-\"))"
+     }
+    },
+    "bodye_low_energy_building": {
+     "criterion": {
+      "cell": "Verification!AQ56",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AR56",
+      "value": "-",
+      "formula": "=IF(ISNUMBER($AG$56),IF($AA$16,IF(ISNUMBER(AQ56),AQ56,0)+ROUND((AR55-AQ55)/$AG$56,0),\"-\"),IF($AA$14,\"\",\"-\"))"
+     }
+    },
+    "other": {
+     "criterion": {
+      "cell": "Verification!AS56",
+      "value": "-"
+     },
+     "alternative": {
+      "cell": "Verification!AT56",
+      "value": "-"
+     }
+    }
+   },
+   "alternative_limit_cell": "Verification!L56",
+   "alternative_limit": "-",
+   "alternative_limit_formula": "=IF(I57=\"-\",\"-\",IF(OR(AA56=0,AA56=\"-\"),\"-\",AA56))",
+   "selected_alternative_cell": "Verification!AA56",
+   "selected_alternative": "-",
+   "selected_alternative_formula": "=INDEX(AM56:AT56,1,$AC$11*2)",
+   "passive_house_by_class": {
+    "1": {
+     "cell": "Verification!AV56",
+     "value": "-"
+    },
+    "2": {
+     "cell": "Verification!AW56",
+     "value": 60
+    },
+    "3": {
+     "cell": "Verification!AX56",
+     "value": 120
+    }
+   },
+   "enerphit_by_class": {
+    "1": {
+     "cell": "Verification!AY56",
+     "value": "-",
+     "formula": "=AV56"
+    },
+    "2": {
+     "cell": "Verification!AZ56",
+     "value": 60,
+     "formula": "=AW56"
+    },
+    "3": {
+     "cell": "Verification!BA56",
+     "value": 120,
+     "formula": "=AX56"
+    }
+   },
+   "footprint_ratio_cell": {
+    "cell": "Verification!AG56",
+    "value": null,
+    "formula": "=IF(AND(ISNUMBER(Areas!Z33),Areas!Z33>0),Areas!Z33/Areas!L8,\"\")"
+   }
+  }
+ },
+ "comfort_and_hygiene_rows": {
+  "frsi": {
+   "value_cell": {
+    "cell": "Verification!I46",
+    "value": "-",
+    "formula": "=IF(MIN(Areas!$BM$146:$BM$245)>0,MIN(Areas!$BM$146:$BM$245),\"-\")"
+   },
+   "active_limit": {
+    "cell": "Verification!K46",
+    "value": 0.46,
+    "formula": "=IF(ISNUMBER(Z46),ROUND(Z46,2),Z46)"
+   },
+   "selected": {
+    "cell": "Verification!Z46",
+    "value": 0.460843408624557,
+    "formula": "=IF(AC11=4,\"-\",Climate!AZ42)"
+   },
+   "alt_limit": {
+    "cell": "Verification!L46",
+    "value": 0.29,
+    "formula": "=IF(ISNUMBER(Z47),ROUND(Z47,2),Z47)"
+   },
+   "alt_selected": {
+    "cell": "Verification!Z47",
+    "value": 0.2948154040427835,
+    "formula": "=IF(AC11=4,\"-\",Climate!AZ46)"
+   },
+   "verdict": {
+    "cell": "Verification!N46",
+    "value": "-",
+    "formula": "=IF(I46=\"-\",\"-\",IF(K46=\"-\",\"-\",IF(NOT(ISNUMBER(I46)),\"\",IF(OR(AND(J46=\"≤\",ROUND(I46,2)<=K46),AND(J46=\"≥\",ROUND(I46,2)>=K46)),Data!$C$319,Data!$C$318))))"
+   },
+   "zone_table_ph_enerphit": {
+    "1": {
+     "cell": "Verification!AV46",
+     "value": 0.8
+    },
+    "2": {
+     "cell": "Verification!AW46",
+     "value": 0.75
+    },
+    "3": {
+     "cell": "Verification!AX46",
+     "value": 0.7
+    },
+    "4": {
+     "cell": "Verification!AY46",
+     "value": 0.6
+    },
+    "5": {
+     "cell": "Verification!AZ46",
+     "value": 0.55
+    },
+    "6": {
+     "cell": "Verification!BA46",
+     "value": "-"
+    },
+    "7": {
+     "cell": "Verification!BB46",
+     "value": "-"
+    }
+   },
+   "zone_table_leb": {
+    "1": {
+     "cell": "Verification!BD46",
+     "value": 0.8
+    },
+    "2": {
+     "cell": "Verification!BE46",
+     "value": 0.75
+    },
+    "3": {
+     "cell": "Verification!BF46",
+     "value": 0.7
+    },
+    "4": {
+     "cell": "Verification!BG46",
+     "value": 0.6
+    },
+    "5": {
+     "cell": "Verification!BH46",
+     "value": 0.55
+    }
+   },
+   "zone_index_cell": {
+    "cell": "Verification!AC46",
+    "value": "3",
+    "formula": "=IF(AC11=4,8,LEFT(Climate!$D$13,1))"
+   },
+   "note": "Z46 reads Climate!AZ42 (computed from the climate), not the per-zone table."
+  },
+  "window_comfort_u": {
+   "row_48": {
+    "value_cell": {
+     "cell": "Verification!I48",
+     "value": null
+    },
+    "active_limit": {
+     "cell": "Verification!K48",
+     "value": "-",
+     "formula": "=IF(ISNUMBER(Z48),ROUND(Z48,2),Z48)"
+    },
+    "selected": {
+     "cell": "Verification!Z48",
+     "value": "-",
+     "formula": "=INDEX(AM48:AT48,1,$AC$46)"
+    },
+    "ph_enerphit_source": {
+     "cell": "Verification!AV48",
+     "value": 1.09,
+     "formula": "=Climate!$AD$58"
+    },
+    "leb_source": {
+     "cell": "Verification!BD48",
+     "value": "-"
+    }
+   },
+   "row_49": {
+    "value_cell": {
+     "cell": "Verification!I49",
+     "value": null
+    },
+    "active_limit": {
+     "cell": "Verification!K49",
+     "value": "-",
+     "formula": "=IF(ISNUMBER(Z49),ROUND(Z49,2),Z49)"
+    },
+    "selected": {
+     "cell": "Verification!Z49",
+     "value": "-",
+     "formula": "=INDEX(AM49:AT49,1,$AC$46)"
+    },
+    "ph_enerphit_source": {
+     "cell": "Verification!AV49",
+     "value": 1.3,
+     "formula": "=Climate!$AE$58"
+    },
+    "leb_source": {
+     "cell": "Verification!BD49",
+     "value": "-"
+    }
+   },
+   "row_50": {
+    "value_cell": {
+     "cell": "Verification!I50",
+     "value": null
+    },
+    "active_limit": {
+     "cell": "Verification!K50",
+     "value": "-",
+     "formula": "=IF(ISNUMBER(Z50),ROUND(Z50,2),Z50)"
+    },
+    "selected": {
+     "cell": "Verification!Z50",
+     "value": "-",
+     "formula": "=INDEX(AM50:AT50,1,$AC$46)"
+    },
+    "ph_enerphit_source": {
+     "cell": "Verification!AV50",
+     "value": 1.41,
+     "formula": "=Climate!$AF$58"
+    },
+    "leb_source": {
+     "cell": "Verification!BD50",
+     "value": "-"
+    }
+   },
+   "row_51": {
+    "value_cell": {
+     "cell": "Verification!I51",
+     "value": null
+    },
+    "active_limit": {
+     "cell": "Verification!K51",
+     "value": "-",
+     "formula": "=IF(ISNUMBER(Z51),ROUND(Z51,2),Z51)"
+    },
+    "selected": {
+     "cell": "Verification!Z51",
+     "value": "-",
+     "formula": "=INDEX(AM51:AT51,1,$AC$46)"
+    },
+    "ph_enerphit_source": {
+     "cell": "Verification!AV51",
+     "value": 0.59,
+     "formula": "=Climate!$AG$58"
+    },
+    "leb_source": {
+     "cell": "Verification!BD51",
+     "value": "-"
+    }
+   }
+  },
+  "all_fulfilled": {
+   "cell": "Verification!N47",
+   "value": "-",
+   "formula": "=IF(SUM(K48:K51)=0,\"-\",IF(SUM(Heating!I14:I22)>0,IF(COUNTIF(Areas!BB41:BB140,\"██\")+COUNTIF(Windows!EQ23:EQ174,\"██\")>0,\"No\",\"Yes\")))"
+  }
+ },
+ "component_method": {
+  "exists": true,
+  "section_title": {
+   "cell": "Verification!E59",
+   "value": "EnerPHit (retrofit): Component characteristics"
+  },
+  "sub_title": {
+   "cell": "Verification!R59",
+   "value": "Component characteristics [W/(m²K)]"
+  },
+  "footnotes": {
+   "1": "1 Without windows, doors and external walls with interior insulation",
+   "2": "2 Empty field: data missing; '-': No requirement"
+  },
+  "gate_cell": {
+   "cell": "Verification!AA18",
+   "value": false,
+   "formula": "=AD11=21",
+   "meaning": "TRUE only when T11 starts with '21'. K61:K78 show '-' otherwise."
+  },
+  "unhide_hint": {
+   "cell": "Verification!W57",
+   "value": null,
+   "formula": "=IF(AND(SUBTOTAL(102,AA79)=0,AA18),\"Unhide the EnerPHit component characteristics\",\"\")"
+  },
+  "zone_headers": {
+   "1": "1-arktisch",
+   "2": "2-kalt",
+   "3": "3-kühl-gemäßigt",
+   "4": "4-warm-gemäßigt",
+   "5": "5-warm",
+   "6": "6-heiß",
+   "7": "7-sehr heiß"
+  },
+  "zone_index_expression": "LEFT(Climate!$D$13,1)",
+  "defined_names": {
+   "PHPP_Nachweis_Bauteilkennwerte_Kriterien": "Verification!$K$61:$K$78",
+   "PHPP_Nachweis_Gebaeudekennwerte_Kriterien": "Verification!$K$36:$K$56",
+   "Output_Gebaeudehuelle_zu_Aussenluft": "Verification!$I$61",
+   "Output_Gebaeudehuelle_zu_Erdreich": "Verification!$I$62",
+   "Output_Innendaemmung_zu_Aussenluft": "Verification!$I$63",
+   "Output_Uw_vertikal": "Verification!$I$72",
+   "Output_Uw_geneigt": "Verification!$I$73",
+   "Output_Uw_horizontal": "Verification!$I$74",
+   "Output_g_Wert": "Verification!$I$75",
+   "Output_effektiver_WBG": "Verification!$I$77",
+   "Fenster_EnerPHit_Ausnahmeregelung": "Windows!$ET$23:$ET$174",
+   "Flaechen_EnerPHit_Ausnahmeregelung": "Areas!$AD$41:$AD$140",
+   "Flaechen_EnerPHit_Ausnahmeregelung_Tuer": "Areas!$AD$40",
+   "Flaechen_EnerPHit_SRI": "Areas!$BE$41:$BE$140",
+   "Flaechen_EnerPHit_Absorption_Neu": "Areas!$BF$41:$BF$140",
+   "PHPP_Daten_EnerPHitverfahren": "Data!$F$122:$F$124"
+  },
+  "rows": {
+   "envelope_to_exterior_air_u": {
+    "value_cell": "Verification!I61",
+    "value": 0.22073456518749998,
+    "value_formula": "=IF(SUM(Areas!FM41:FM140)=0,\"-\",IF(ISERROR(Areas!FM35),\"\",Areas!FM35))",
+    "label": "Building envelope to exterior air1 (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J61",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K61",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z61),ROUND(Z61,2),Z61),\"-\")",
+    "selected_limit_cell": "Verification!Z61",
+    "selected_limit": 0.15,
+    "formula": "=INDEX(AM61:AS61,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N61",
+    "verdict": "-",
+    "verdict_formula": "=IF(I61=\"-\",\"-\",IF(K61=\"-\",\"-\",IF(NOT(ISNUMBER(I61)),\"\",IF(OR(AND(J61=\"≤\",ROUND(I61,2)<=K61),AND(J61=\"≥\",ROUND(I61,2)>=K61)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM61",
+      "value": 0.09
+     },
+     "2": {
+      "cell": "Verification!AN61",
+      "value": 0.12
+     },
+     "3": {
+      "cell": "Verification!AO61",
+      "value": 0.15
+     },
+     "4": {
+      "cell": "Verification!AP61",
+      "value": 0.3
+     },
+     "5": {
+      "cell": "Verification!AQ61",
+      "value": 0.5
+     },
+     "6": {
+      "cell": "Verification!AR61",
+      "value": 0.5
+     },
+     "7": {
+      "cell": "Verification!AS61",
+      "value": 0.25
+     }
+    },
+    "source": {
+     "cell": "Areas!FM35",
+     "value": 0.22073456518749998,
+     "formula": "=SUMIF(FM41:FM140,1,FJ41:FJ140)/SUMIF(FM41:FM140,1,FI41:FI140)"
+    },
+    "area_without_exemptions": {
+     "cell": "Areas!FM36",
+     "value": 233.2588637847554,
+     "formula": "=SUMIF(FM41:FM140,1,$FI$41:$FI$140)"
+    }
+   },
+   "envelope_to_ground_heat_loss": {
+    "value_cell": "Verification!I62",
+    "value": 10.100630603013075,
+    "value_formula": "=IF(Areas!L16+Areas!L18=0,\"-\",IF(ISERROR(AN24),\"\",AN24))",
+    "label": "Building envelope towards ground (heat loss/load)",
+    "unit": "kWh/(m²a)",
+    "comparator_cell": "Verification!J62",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K62",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z62),ROUND(Z62,1),Z62),\"-\")",
+    "selected_limit_cell": "Verification!Z62",
+    "selected_limit": 10.538370504976978,
+    "formula": "=INDEX(AM62:AS62,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N62",
+    "verdict": "-",
+    "verdict_formula": "=IF(I62=\"-\",\"-\",IF(K62=\"-\",\"-\",IF(NOT(ISNUMBER(I62)),\"\",IF(OR(AND(J62=\"≤\",ROUND(I62,2)<=K62),AND(J62=\"≥\",ROUND(I62,2)>=K62)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM62",
+      "value": 10.538370504976978,
+      "formula": "=$AN$23"
+     },
+     "2": {
+      "cell": "Verification!AN62",
+      "value": 10.538370504976978,
+      "formula": "=$AN$23"
+     },
+     "3": {
+      "cell": "Verification!AO62",
+      "value": 10.538370504976978,
+      "formula": "=$AN$23"
+     },
+     "4": {
+      "cell": "Verification!AP62",
+      "value": 10.538370504976978,
+      "formula": "=$AN$23"
+     },
+     "5": {
+      "cell": "Verification!AQ62",
+      "value": 10.538370504976978,
+      "formula": "=$AN$23"
+     },
+     "6": {
+      "cell": "Verification!AR62",
+      "value": 10.538370504976978,
+      "formula": "=$AN$23"
+     },
+     "7": {
+      "cell": "Verification!AS62",
+      "value": 10.538370504976978,
+      "formula": "=$AN$23"
+     }
+    },
+    "source": {
+     "cell": "Verification!AN24",
+     "value": 10.100630603013075,
+     "formula": "=AN15+AN20"
+    },
+    "limit_source": {
+     "cell": "Verification!AN23",
+     "value": 10.538370504976978,
+     "formula": "=AN14+AN19",
+     "label_cell": {
+      "cell": "Verification!AK23",
+      "value": "Gesamtlast Außenwand"
+     }
+    },
+    "ground_block": {
+     "ua_ext_insulated": {
+      "cell": "Verification!AN5",
+      "value": 10.060875000000001,
+      "formula": "=Areas!FN36*Z61",
+      "label_cell": {
+       "cell": "Verification!AK5",
+       "value": "U*A außengedämmt, Sollwert gegen außen (ohne Ausnahmeflächen)"
+      }
+     },
+     "ua_int_insulated": {
+      "cell": "Verification!AN6",
+      "value": 0,
+      "formula": "=Areas!FL36*Z63",
+      "label_cell": {
+       "cell": "Verification!AK6",
+       "value": "U*A innengedämmt, Sollwert gegen außen (ohne Ausnahmeflächen)"
+      }
+     },
+     "ua_ground_total": {
+      "cell": "Verification!AN7",
+      "value": 17.160527791808324,
+      "formula": "=Ground!P119",
+      "label_cell": {
+       "cell": "Verification!AK7",
+       "value": "U*A gesamt gegen Erdreich"
+      }
+     },
+     "ua_exempt": {
+      "cell": "Verification!AN8",
+      "value": 0,
+      "label_cell": {
+       "cell": "Verification!AK8",
+       "value": "U*A Ausnahmeflächen"
+      }
+     },
+     "area_ground": {
+      "cell": "Verification!AN11",
+      "value": 67.0725,
+      "formula": "=Areas!FL36+Areas!FN36",
+      "label_cell": {
+       "cell": "Verification!AK11",
+       "value": "Fläche gegen Erdreich (ohne Ausnahmeflächen)"
+      }
+     },
+     "hgt_ext": {
+      "cell": "Verification!AN13",
+      "value": 70.25580336651319,
+      "formula": "='Annual heating'!M12",
+      "label_cell": {
+       "cell": "Verification!AK13",
+       "value": "HGT außen"
+      }
+     },
+     "equiv_wall_loss_heating": {
+      "cell": "Verification!AN14",
+      "value": 10.538370504976978,
+      "formula": "=IF(AN11>0,SUM(AN5:AN6)/AN11,0)*AN13",
+      "label_cell": {
+       "cell": "Verification!AK14",
+       "value": "Wärmeverlust, den eine flächengleiche Außenwand gegen Außenluft in der Heizperiode hätte (ohne Ausnahmeflächen)"
+      }
+     },
+     "ground_loss_heating": {
+      "cell": "Verification!AN15",
+      "value": 10.100630603013075,
+      "formula": "=IF(AN11>0,Ground!H236*AN10/AN11,0)",
+      "label_cell": {
+       "cell": "Verification!AK15",
+       "value": "Wärmeverlust der erdberührten Bauteile in der Heizperiode"
+      }
+     },
+     "ground_requirement_met": {
+      "cell": "Verification!AN25",
+      "value": true,
+      "formula": "=AN24<=AN23",
+      "label_cell": {
+       "cell": "Verification!AK25",
+       "value": "Anforderung erfüllt?"
+      }
+     }
+    },
+    "cost_optimal_u": {
+     "cell": "Verification!AJ14",
+     "value": 0.22129974871312372,
+     "formula": "=IF(AJ13>0,MIN(1.67/SQRT(AJ13),5),5)",
+     "label_cell": {
+      "cell": "Verification!AH14",
+      "value": "kostenoptimaler U-Wert"
+     }
+    },
+    "cost_optimal_u_interior": {
+     "cell": "Verification!AJ15",
+     "value": 0.4139762963950889,
+     "formula": "=IF(AJ13>0,MIN(3.124/SQRT(AJ13),5),5)",
+     "label_cell": {
+      "cell": "Verification!AH15",
+      "value": "dito Innendämmung"
+     }
+    },
+    "rounding": "ROUND(I62,2) vs K62 (K62 itself ROUND(Z62,1))"
+   },
+   "wall_interior_insulation_to_exterior_air_u": {
+    "value_cell": "Verification!I63",
+    "value": "-",
+    "value_formula": "=IF(SUM(Areas!FK41:FK140)=0,\"-\",IF(ISERROR(Areas!FK35),\"\",Areas!FK35))",
+    "label": "Wall w/int. insulation in contact w/exterior air (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J63",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K63",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z63),ROUND(Z63,2),Z63),\"-\")",
+    "selected_limit_cell": "Verification!Z63",
+    "selected_limit": 0.35,
+    "formula": "=INDEX(AM63:AS63,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N63",
+    "verdict": "-",
+    "verdict_formula": "=IF(I63=\"-\",\"-\",IF(K63=\"-\",\"-\",IF(NOT(ISNUMBER(I63)),\"\",IF(OR(AND(J63=\"≤\",ROUND(I63,2)<=K63),AND(J63=\"≥\",ROUND(I63,2)>=K63)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM63",
+      "value": 0.25
+     },
+     "2": {
+      "cell": "Verification!AN63",
+      "value": 0.3
+     },
+     "3": {
+      "cell": "Verification!AO63",
+      "value": 0.35
+     },
+     "4": {
+      "cell": "Verification!AP63",
+      "value": 0.5
+     },
+     "5": {
+      "cell": "Verification!AQ63",
+      "value": 0.75
+     },
+     "6": {
+      "cell": "Verification!AR63",
+      "value": 0.75
+     },
+     "7": {
+      "cell": "Verification!AS63",
+      "value": 0.45
+     }
+    },
+    "source": {
+     "cell": "Areas!FK35",
+     "value": "#DIV/0!",
+     "formula": "=SUMIF(FK41:FK140,1,FJ41:FJ140)/SUMIF(FK41:FK140,1,FI41:FI140)"
+    },
+    "interior_insulation_share": {
+     "cell": "Areas!FU39",
+     "value": 0,
+     "formula": "=FU37/(FU37+FV37)"
+    },
+    "share_text": {
+     "cell": "Verification!T63",
+     "value": "Proportion interior insulation: 0 %",
+     "formula": "=\"Proportion interior insulation: \"&IFERROR(ROUND(Areas!FU39*100,0)&\" %\",\"\")"
+    }
+   },
+   "envelope_to_temp_zone_X_u": {
+    "value_cell": "Verification!I64",
+    "value": "-",
+    "value_formula": "=IF(SUM(Areas!FR41:FR140)=0,\"-\",IF(ISERROR(Areas!FR35),\"\",Areas!FR35))",
+    "label": "Building envelope to temperature zone X (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J64",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K64",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z64),ROUND(Z64,2),Z64),\"-\")",
+    "selected_limit_cell": "Verification!Z64",
+    "selected_limit": 0.15,
+    "formula": "=INDEX(AM64:AS64,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N64",
+    "verdict": "-",
+    "verdict_formula": "=IF(I64=\"-\",\"-\",IF(K64=\"-\",\"-\",IF(NOT(ISNUMBER(I64)),\"\",IF(OR(AND(J64=\"≤\",ROUND(I64,2)<=K64),AND(J64=\"≥\",ROUND(I64,2)>=K64)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM64",
+      "value": 0.09,
+      "formula": "=IF(Areas!$Z19=\"\",AM$61,IF(Areas!$Z19<=0,\"-\",IF(AM$61/Areas!$Z19>7,\"-\",AM$61/Areas!$Z19)))"
+     },
+     "2": {
+      "cell": "Verification!AN64",
+      "value": 0.12,
+      "formula": "=IF(Areas!$Z19=\"\",AN$61,IF(Areas!$Z19<=0,\"-\",IF(AN$61/Areas!$Z19>7,\"-\",AN$61/Areas!$Z19)))"
+     },
+     "3": {
+      "cell": "Verification!AO64",
+      "value": 0.15,
+      "formula": "=IF(Areas!$Z19=\"\",AO$61,IF(Areas!$Z19<=0,\"-\",IF(AO$61/Areas!$Z19>7,\"-\",AO$61/Areas!$Z19)))"
+     },
+     "4": {
+      "cell": "Verification!AP64",
+      "value": 0.3,
+      "formula": "=IF(Areas!$Z19=\"\",AP$61,IF(Areas!$Z19<=0,\"-\",IF(AP$61/Areas!$Z19>7,\"-\",AP$61/Areas!$Z19)))"
+     },
+     "5": {
+      "cell": "Verification!AQ64",
+      "value": 0.5,
+      "formula": "=IF(Areas!$Z19=\"\",AQ$61,IF(Areas!$Z19<=0,\"-\",IF(AQ$61/Areas!$Z19>7,\"-\",AQ$61/Areas!$Z19)))"
+     },
+     "6": {
+      "cell": "Verification!AR64",
+      "value": 0.5,
+      "formula": "=IF(Areas!$AC19=\"\",AR$61,IF(OR($AG$64,Areas!$AC19<=0),\"-\",IF(AR$61/Areas!$AC19>7,\"-\",AR$61/Areas!$AC19)))"
+     },
+     "7": {
+      "cell": "Verification!AS64",
+      "value": 0.25,
+      "formula": "=IF(Areas!$AC19=\"\",AS$61,IF(OR($AG$64,Areas!$AC19<=0),\"-\",IF(AS$61/Areas!$AC19>7,\"-\",AS$61/Areas!$AC19)))"
+     }
+    },
+    "source": {
+     "cell": "Areas!FR35",
+     "value": "#DIV/0!",
+     "formula": "=SUMIF(FR41:FR140,1,$FJ$41:$FJ$140)/SUMIF(FR41:FR140,1,$FI$41:$FI$140)"
+    },
+    "zone_factor": {
+     "cell": "Areas!Z19",
+     "value": null
+    },
+    "undeterminable_flag": {
+     "cell": "Verification!AG64",
+     "value": false,
+     "formula": "=AND(Climate!$AA$51>5,Climate!$R$60<$N$28,$AD$11=21)"
+    }
+   },
+   "envelope_to_temp_zone_Y_u": {
+    "value_cell": "Verification!I65",
+    "value": "-",
+    "value_formula": "=IF(SUM(Areas!FS41:FS140)=0,\"-\",IF(ISERROR(Areas!FS35),\"\",Areas!FS35))",
+    "label": "Building envelope to temperature zone Y (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J65",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K65",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z65),ROUND(Z65,2),Z65),\"-\")",
+    "selected_limit_cell": "Verification!Z65",
+    "selected_limit": 0.15,
+    "formula": "=INDEX(AM65:AS65,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N65",
+    "verdict": "-",
+    "verdict_formula": "=IF(I65=\"-\",\"-\",IF(K65=\"-\",\"-\",IF(NOT(ISNUMBER(I65)),\"\",IF(OR(AND(J65=\"≤\",ROUND(I65,2)<=K65),AND(J65=\"≥\",ROUND(I65,2)>=K65)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM65",
+      "value": 0.09,
+      "formula": "=IF(Areas!$Z20=\"\",AM$61,IF(Areas!$Z20<=0,\"-\",IF(AM$61/Areas!$Z20>7,\"-\",AM$61/Areas!$Z20)))"
+     },
+     "2": {
+      "cell": "Verification!AN65",
+      "value": 0.12,
+      "formula": "=IF(Areas!$Z20=\"\",AN$61,IF(Areas!$Z20<=0,\"-\",IF(AN$61/Areas!$Z20>7,\"-\",AN$61/Areas!$Z20)))"
+     },
+     "3": {
+      "cell": "Verification!AO65",
+      "value": 0.15,
+      "formula": "=IF(Areas!$Z20=\"\",AO$61,IF(Areas!$Z20<=0,\"-\",IF(AO$61/Areas!$Z20>7,\"-\",AO$61/Areas!$Z20)))"
+     },
+     "4": {
+      "cell": "Verification!AP65",
+      "value": 0.3,
+      "formula": "=IF(Areas!$Z20=\"\",AP$61,IF(Areas!$Z20<=0,\"-\",IF(AP$61/Areas!$Z20>7,\"-\",AP$61/Areas!$Z20)))"
+     },
+     "5": {
+      "cell": "Verification!AQ65",
+      "value": 0.5,
+      "formula": "=IF(Areas!$Z20=\"\",AQ$61,IF(Areas!$Z20<=0,\"-\",IF(AQ$61/Areas!$Z20>7,\"-\",AQ$61/Areas!$Z20)))"
+     },
+     "6": {
+      "cell": "Verification!AR65",
+      "value": 0.5,
+      "formula": "=IF(Areas!$AC20=\"\",AR$61,IF(OR($AG$64,Areas!$AC20<=0),\"-\",IF(AR$61/Areas!$AC20>7,\"-\",AR$61/Areas!$AC20)))"
+     },
+     "7": {
+      "cell": "Verification!AS65",
+      "value": 0.25,
+      "formula": "=IF(Areas!$AC20=\"\",AS$61,IF(OR($AG$64,Areas!$AC20<=0),\"-\",IF(AS$61/Areas!$AC20>7,\"-\",AS$61/Areas!$AC20)))"
+     }
+    },
+    "source": {
+     "cell": "Areas!FS35",
+     "value": "#DIV/0!",
+     "formula": "=SUMIF(FS41:FS140,1,$FJ$41:$FJ$140)/SUMIF(FS41:FS140,1,$FI$41:$FI$140)"
+    },
+    "zone_factor": {
+     "cell": "Areas!Z20",
+     "value": null
+    }
+   },
+   "envelope_to_temp_zone_Z_u": {
+    "value_cell": "Verification!I66",
+    "value": "-",
+    "value_formula": "=IF(SUM(Areas!FT41:FT140)=0,\"-\",IF(ISERROR(Areas!FT35),\"\",Areas!FT35))",
+    "label": "Building envelope to temperature zone Z (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J66",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K66",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z66),ROUND(Z66,2),Z66),\"-\")",
+    "selected_limit_cell": "Verification!Z66",
+    "selected_limit": 0.15,
+    "formula": "=INDEX(AM66:AS66,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N66",
+    "verdict": "-",
+    "verdict_formula": "=IF(I66=\"-\",\"-\",IF(K66=\"-\",\"-\",IF(NOT(ISNUMBER(I66)),\"\",IF(OR(AND(J66=\"≤\",ROUND(I66,2)<=K66),AND(J66=\"≥\",ROUND(I66,2)>=K66)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM66",
+      "value": 0.09,
+      "formula": "=IF(Areas!$Z21=\"\",AM$61,IF(Areas!$Z21<=0,\"-\",IF(AM$61/Areas!$Z21>7,\"-\",AM$61/Areas!$Z21)))"
+     },
+     "2": {
+      "cell": "Verification!AN66",
+      "value": 0.12,
+      "formula": "=IF(Areas!$Z21=\"\",AN$61,IF(Areas!$Z21<=0,\"-\",IF(AN$61/Areas!$Z21>7,\"-\",AN$61/Areas!$Z21)))"
+     },
+     "3": {
+      "cell": "Verification!AO66",
+      "value": 0.15,
+      "formula": "=IF(Areas!$Z21=\"\",AO$61,IF(Areas!$Z21<=0,\"-\",IF(AO$61/Areas!$Z21>7,\"-\",AO$61/Areas!$Z21)))"
+     },
+     "4": {
+      "cell": "Verification!AP66",
+      "value": 0.3,
+      "formula": "=IF(Areas!$Z21=\"\",AP$61,IF(Areas!$Z21<=0,\"-\",IF(AP$61/Areas!$Z21>7,\"-\",AP$61/Areas!$Z21)))"
+     },
+     "5": {
+      "cell": "Verification!AQ66",
+      "value": 0.5,
+      "formula": "=IF(Areas!$Z21=\"\",AQ$61,IF(Areas!$Z21<=0,\"-\",IF(AQ$61/Areas!$Z21>7,\"-\",AQ$61/Areas!$Z21)))"
+     },
+     "6": {
+      "cell": "Verification!AR66",
+      "value": 0.5,
+      "formula": "=IF(Areas!$AC21=\"\",AR$61,IF(OR($AG$64,Areas!$AC21<=0),\"-\",IF(AR$61/Areas!$AC21>7,\"-\",AR$61/Areas!$AC21)))"
+     },
+     "7": {
+      "cell": "Verification!AS66",
+      "value": 0.25,
+      "formula": "=IF(Areas!$AC21=\"\",AS$61,IF(OR($AG$64,Areas!$AC21<=0),\"-\",IF(AS$61/Areas!$AC21>7,\"-\",AS$61/Areas!$AC21)))"
+     }
+    },
+    "source": {
+     "cell": "Areas!FT35",
+     "value": "#DIV/0!",
+     "formula": "=SUMIF(FT41:FT140,1,$FJ$41:$FJ$140)/SUMIF(FT41:FT140,1,$FI$41:$FI$140)"
+    },
+    "zone_factor": {
+     "cell": "Areas!Z21",
+     "value": null
+    }
+   },
+   "wall_interior_insulation_to_zone_X_u": {
+    "value_cell": "Verification!I67",
+    "value": "-",
+    "value_formula": "=IF(SUM(Areas!FO41:FO140)=0,\"-\",IF(ISERROR(Areas!FO35),\"\",Areas!FO35))",
+    "label": "Wall with interior insulation to temp. zone X (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J67",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K67",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z67),ROUND(Z67,2),Z67),\"-\")",
+    "selected_limit_cell": "Verification!Z67",
+    "selected_limit": 0.35,
+    "formula": "=INDEX(AM67:AS67,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N67",
+    "verdict": "-",
+    "verdict_formula": "=IF(I67=\"-\",\"-\",IF(K67=\"-\",\"-\",IF(NOT(ISNUMBER(I67)),\"\",IF(OR(AND(J67=\"≤\",ROUND(I67,2)<=K67),AND(J67=\"≥\",ROUND(I67,2)>=K67)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM67",
+      "value": 0.25,
+      "formula": "=IF(Areas!$Z19=\"\",AM$63,IF(Areas!$Z19<=0,\"-\",IF(AM$63/Areas!$Z19>7,\"-\",AM$63/Areas!$Z19)))"
+     },
+     "2": {
+      "cell": "Verification!AN67",
+      "value": 0.3,
+      "formula": "=IF(Areas!$Z19=\"\",AN$63,IF(Areas!$Z19<=0,\"-\",IF(AN$63/Areas!$Z19>7,\"-\",AN$63/Areas!$Z19)))"
+     },
+     "3": {
+      "cell": "Verification!AO67",
+      "value": 0.35,
+      "formula": "=IF(Areas!$Z19=\"\",AO$63,IF(Areas!$Z19<=0,\"-\",IF(AO$63/Areas!$Z19>7,\"-\",AO$63/Areas!$Z19)))"
+     },
+     "4": {
+      "cell": "Verification!AP67",
+      "value": 0.5,
+      "formula": "=IF(Areas!$Z19=\"\",AP$63,IF(Areas!$Z19<=0,\"-\",IF(AP$63/Areas!$Z19>7,\"-\",AP$63/Areas!$Z19)))"
+     },
+     "5": {
+      "cell": "Verification!AQ67",
+      "value": 0.75,
+      "formula": "=IF(Areas!$Z19=\"\",AQ$63,IF(Areas!$Z19<=0,\"-\",IF(AQ$63/Areas!$Z19>7,\"-\",AQ$63/Areas!$Z19)))"
+     },
+     "6": {
+      "cell": "Verification!AR67",
+      "value": 0.75,
+      "formula": "=IF(Areas!$AC19=\"\",AR$63,IF(OR($AG$64,Areas!$AC19<=0),\"-\",IF(AR$63/Areas!$AC19>7,\"-\",AR$63/Areas!$AC19)))"
+     },
+     "7": {
+      "cell": "Verification!AS67",
+      "value": 0.45,
+      "formula": "=IF(Areas!$AC19=\"\",AS$63,IF(OR($AG$64,Areas!$AC19<=0),\"-\",IF(AS$63/Areas!$AC19>7,\"-\",AS$63/Areas!$AC19)))"
+     }
+    },
+    "source": {
+     "cell": "Areas!FO35",
+     "value": "#DIV/0!",
+     "formula": "=SUMIF(FO41:FO140,1,$FJ$41:$FJ$140)/SUMIF(FO41:FO140,1,$FI$41:$FI$140)"
+    }
+   },
+   "wall_interior_insulation_to_zone_Y_u": {
+    "value_cell": "Verification!I68",
+    "value": "-",
+    "value_formula": "=IF(SUM(Areas!FP41:FP140)=0,\"-\",IF(ISERROR(Areas!FP35),\"\",Areas!FP35))",
+    "label": "Wall with interior insulation to temp. zone Y (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J68",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K68",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z68),ROUND(Z68,2),Z68),\"-\")",
+    "selected_limit_cell": "Verification!Z68",
+    "selected_limit": 0.35,
+    "formula": "=INDEX(AM68:AS68,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N68",
+    "verdict": "-",
+    "verdict_formula": "=IF(I68=\"-\",\"-\",IF(K68=\"-\",\"-\",IF(NOT(ISNUMBER(I68)),\"\",IF(OR(AND(J68=\"≤\",ROUND(I68,2)<=K68),AND(J68=\"≥\",ROUND(I68,2)>=K68)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM68",
+      "value": 0.25,
+      "formula": "=IF(Areas!$Z20=\"\",AM$63,IF(Areas!$Z20<=0,\"-\",IF(AM$63/Areas!$Z20>7,\"-\",AM$63/Areas!$Z20)))"
+     },
+     "2": {
+      "cell": "Verification!AN68",
+      "value": 0.3,
+      "formula": "=IF(Areas!$Z20=\"\",AN$63,IF(Areas!$Z20<=0,\"-\",IF(AN$63/Areas!$Z20>7,\"-\",AN$63/Areas!$Z20)))"
+     },
+     "3": {
+      "cell": "Verification!AO68",
+      "value": 0.35,
+      "formula": "=IF(Areas!$Z20=\"\",AO$63,IF(Areas!$Z20<=0,\"-\",IF(AO$63/Areas!$Z20>7,\"-\",AO$63/Areas!$Z20)))"
+     },
+     "4": {
+      "cell": "Verification!AP68",
+      "value": 0.5,
+      "formula": "=IF(Areas!$Z20=\"\",AP$63,IF(Areas!$Z20<=0,\"-\",IF(AP$63/Areas!$Z20>7,\"-\",AP$63/Areas!$Z20)))"
+     },
+     "5": {
+      "cell": "Verification!AQ68",
+      "value": 0.75,
+      "formula": "=IF(Areas!$Z20=\"\",AQ$63,IF(Areas!$Z20<=0,\"-\",IF(AQ$63/Areas!$Z20>7,\"-\",AQ$63/Areas!$Z20)))"
+     },
+     "6": {
+      "cell": "Verification!AR68",
+      "value": 0.75,
+      "formula": "=IF(Areas!$AC20=\"\",AR$63,IF(OR($AG$64,Areas!$AC20<=0),\"-\",IF(AR$63/Areas!$AC20>7,\"-\",AR$63/Areas!$AC20)))"
+     },
+     "7": {
+      "cell": "Verification!AS68",
+      "value": 0.45,
+      "formula": "=IF(Areas!$AC20=\"\",AS$63,IF(OR($AG$64,Areas!$AC20<=0),\"-\",IF(AS$63/Areas!$AC20>7,\"-\",AS$63/Areas!$AC20)))"
+     }
+    },
+    "source": {
+     "cell": "Areas!FP35",
+     "value": "#DIV/0!",
+     "formula": "=SUMIF(FP41:FP140,1,$FJ$41:$FJ$140)/SUMIF(FP41:FP140,1,$FI$41:$FI$140)"
+    }
+   },
+   "wall_interior_insulation_to_zone_Z_u": {
+    "value_cell": "Verification!I69",
+    "value": "-",
+    "value_formula": "=IF(SUM(Areas!FQ41:FQ140)=0,\"-\",IF(ISERROR(Areas!FQ35),\"\",Areas!FQ35))",
+    "label": "Wall with interior insulation to temp. zone Z (U-value)",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J69",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K69",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z69),ROUND(Z69,2),Z69),\"-\")",
+    "selected_limit_cell": "Verification!Z69",
+    "selected_limit": 0.35,
+    "formula": "=INDEX(AM69:AS69,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N69",
+    "verdict": "-",
+    "verdict_formula": "=IF(I69=\"-\",\"-\",IF(K69=\"-\",\"-\",IF(NOT(ISNUMBER(I69)),\"\",IF(OR(AND(J69=\"≤\",ROUND(I69,2)<=K69),AND(J69=\"≥\",ROUND(I69,2)>=K69)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM69",
+      "value": 0.25,
+      "formula": "=IF(Areas!$Z21=\"\",AM$63,IF(Areas!$Z21<=0,\"-\",IF(AM$63/Areas!$Z21>7,\"-\",AM$63/Areas!$Z21)))"
+     },
+     "2": {
+      "cell": "Verification!AN69",
+      "value": 0.3,
+      "formula": "=IF(Areas!$Z21=\"\",AN$63,IF(Areas!$Z21<=0,\"-\",IF(AN$63/Areas!$Z21>7,\"-\",AN$63/Areas!$Z21)))"
+     },
+     "3": {
+      "cell": "Verification!AO69",
+      "value": 0.35,
+      "formula": "=IF(Areas!$Z21=\"\",AO$63,IF(Areas!$Z21<=0,\"-\",IF(AO$63/Areas!$Z21>7,\"-\",AO$63/Areas!$Z21)))"
+     },
+     "4": {
+      "cell": "Verification!AP69",
+      "value": 0.5,
+      "formula": "=IF(Areas!$Z21=\"\",AP$63,IF(Areas!$Z21<=0,\"-\",IF(AP$63/Areas!$Z21>7,\"-\",AP$63/Areas!$Z21)))"
+     },
+     "5": {
+      "cell": "Verification!AQ69",
+      "value": 0.75,
+      "formula": "=IF(Areas!$Z21=\"\",AQ$63,IF(Areas!$Z21<=0,\"-\",IF(AQ$63/Areas!$Z21>7,\"-\",AQ$63/Areas!$Z21)))"
+     },
+     "6": {
+      "cell": "Verification!AR69",
+      "value": 0.75,
+      "formula": "=IF(Areas!$AC21=\"\",AR$63,IF(OR($AG$64,Areas!$AC21<=0),\"-\",IF(AR$63/Areas!$AC21>7,\"-\",AR$63/Areas!$AC21)))"
+     },
+     "7": {
+      "cell": "Verification!AS69",
+      "value": 0.45,
+      "formula": "=IF(Areas!$AC21=\"\",AS$63,IF(OR($AG$64,Areas!$AC21<=0),\"-\",IF(AS$63/Areas!$AC21>7,\"-\",AS$63/Areas!$AC21)))"
+     }
+    },
+    "source": {
+     "cell": "Areas!FQ35",
+     "value": "#DIV/0!",
+     "formula": "=SUMIF(FQ41:FQ140,1,$FJ$41:$FJ$140)/SUMIF(FQ41:FQ140,1,$FI$41:$FI$140)"
+    }
+   },
+   "flat_roof_sri": {
+    "value_cell": "Verification!I70",
+    "value": 92.46490273235098,
+    "value_formula": "=IF(SUM(Areas!GJ41:GJ140)=0,\"-\",IF(Areas!GI39,\"\",SUMPRODUCT(Areas!GI41:GI140,Areas!GJ41:GJ140)/SUM(Areas!GJ41:GJ140)))",
+    "label": "Flat roof (SRI)",
+    "unit": "-",
+    "comparator_cell": "Verification!J70",
+    "comparator": "≥",
+    "active_limit_cell": "Verification!K70",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z70),ROUND(Z70,2),Z70),\"-\")",
+    "selected_limit_cell": "Verification!Z70",
+    "selected_limit": "-",
+    "formula": "=INDEX(AM70:AS70,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N70",
+    "verdict": "-",
+    "verdict_formula": "=IF(I70=\"-\",\"-\",IF(K70=\"-\",\"-\",IF(NOT(ISNUMBER(I70)),\"\",IF(OR(AND(J70=\"≤\",ROUND(I70,0)<=K70),AND(J70=\"≥\",ROUND(I70,0)>=K70)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM70",
+      "value": "-"
+     },
+     "2": {
+      "cell": "Verification!AN70",
+      "value": "-"
+     },
+     "3": {
+      "cell": "Verification!AO70",
+      "value": "-"
+     },
+     "4": {
+      "cell": "Verification!AP70",
+      "value": "-"
+     },
+     "5": {
+      "cell": "Verification!AQ70",
+      "value": "-"
+     },
+     "6": {
+      "cell": "Verification!AR70",
+      "value": 90
+     },
+     "7": {
+      "cell": "Verification!AS70",
+      "value": 90
+     }
+    },
+    "rounding": "ROUND(I70,0)"
+   },
+   "inclined_vertical_surface_sri": {
+    "value_cell": "Verification!I71",
+    "value": 92.46490273235098,
+    "value_formula": "=IF(SUM(Areas!GM41:GM140)=0,\"-\",IF(Areas!GL39,\"\",SUMPRODUCT(Areas!GL41:GL140,Areas!GM41:GM140)/SUM(Areas!GM41:GM140)))",
+    "label": "Inclined and vertical external surface (SRI)",
+    "unit": "-",
+    "comparator_cell": "Verification!J71",
+    "comparator": "≥",
+    "active_limit_cell": "Verification!K71",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z71),ROUND(Z71,2),Z71),\"-\")",
+    "selected_limit_cell": "Verification!Z71",
+    "selected_limit": "-",
+    "formula": "=INDEX(AM71:AS71,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N71",
+    "verdict": "-",
+    "verdict_formula": "=IF(I71=\"-\",\"-\",IF(K71=\"-\",\"-\",IF(NOT(ISNUMBER(I71)),\"\",IF(OR(AND(J71=\"≤\",ROUND(I71,0)<=K71),AND(J71=\"≥\",ROUND(I71,0)>=K71)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM71",
+      "value": "-"
+     },
+     "2": {
+      "cell": "Verification!AN71",
+      "value": "-"
+     },
+     "3": {
+      "cell": "Verification!AO71",
+      "value": "-"
+     },
+     "4": {
+      "cell": "Verification!AP71",
+      "value": "-"
+     },
+     "5": {
+      "cell": "Verification!AQ71",
+      "value": "-"
+     },
+     "6": {
+      "cell": "Verification!AR71",
+      "value": 50
+     },
+     "7": {
+      "cell": "Verification!AS71",
+      "value": 50
+     }
+    },
+    "rounding": "ROUND(I71,0)"
+   },
+   "windows_doors_uw_installed_vertical": {
+    "value_cell": "Verification!I72",
+    "value": 1.4009660431446378,
+    "value_formula": "=IF(Windows!LR22=0,\"-\",IF(ISNUMBER(Windows!LR22),Windows!LR22,\"\"))",
+    "label": "Windows/Entrance doors (UW/D,installed)          '",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J72",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K72",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z72),ROUND(Z72,2),Z72),\"-\")",
+    "selected_limit_cell": "Verification!Z72",
+    "selected_limit": 0.8526796997372244,
+    "formula": "=INDEX(AM72:AS72,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N72",
+    "verdict": "-",
+    "verdict_formula": "=IF(I72=\"-\",\"-\",IF(K72=\"-\",\"-\",IF(NOT(ISNUMBER(I72)),\"\",IF(OR(AND(J72=\"≤\",ROUND(I72,2)<=K72),AND(J72=\"≥\",ROUND(I72,2)>=K72)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM72",
+      "value": 0.4526796997372244,
+      "formula": "=MAX(AV72,AV72+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "2": {
+      "cell": "Verification!AN72",
+      "value": 0.6526796997372244,
+      "formula": "=MAX(AW72,AW72+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "3": {
+      "cell": "Verification!AO72",
+      "value": 0.8526796997372244,
+      "formula": "=MAX(AX72,AX72+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "4": {
+      "cell": "Verification!AP72",
+      "value": 1.0526796997372243,
+      "formula": "=MAX(AY72,AY72+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "5": {
+      "cell": "Verification!AQ72",
+      "value": 1.2526796997372243,
+      "formula": "=MAX(AZ72,AZ72+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "6": {
+      "cell": "Verification!AR72",
+      "value": 1.2526796997372243,
+      "formula": "=MAX(BA72,BA72+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "7": {
+      "cell": "Verification!AS72",
+      "value": 1.0526796997372243,
+      "formula": "=MAX(BB72,BB72+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     }
+    },
+    "per_zone_base": {
+     "1": {
+      "cell": "Verification!AV72",
+      "value": 0.45
+     },
+     "2": {
+      "cell": "Verification!AW72",
+      "value": 0.65
+     },
+     "3": {
+      "cell": "Verification!AX72",
+      "value": 0.85
+     },
+     "4": {
+      "cell": "Verification!AY72",
+      "value": 1.05
+     },
+     "5": {
+      "cell": "Verification!AZ72",
+      "value": 1.25
+     },
+     "6": {
+      "cell": "Verification!BA72",
+      "value": 1.25
+     },
+     "7": {
+      "cell": "Verification!BB72",
+      "value": 1.05
+     }
+    },
+    "source": {
+     "cell": "Windows!LR22",
+     "value": 1.4009660431446378,
+     "formula": "=IF(SUM(LR23:LR174)=0,0,(SUMPRODUCT(LR23:LR174,$BA$23:$BA$174)+LR177*LR176)/(SUM(LR23:LR174)+LR176))",
+     "header": "Neigung >60°",
+     "block_header": "dito aber ohne Fenster mit EnerPHit-Ausnahmeregelung:"
+    },
+    "source_incl_exempt": {
+     "cell": "Windows!LN22",
+     "value": 1.4009660431446378,
+     "formula": "=IF(SUM(LN23:LN174)+LN176=0,0,(SUMPRODUCT(LN23:LN174,$BA$23:$BA$174)+LN176*LN177)/(SUM(LN23:LN174)+LN176))"
+    },
+    "allowance_inputs": {
+     "window_area_total": {
+      "cell": "Windows!V16",
+      "value": 41.60997988724457,
+      "formula": "=SUM(V10:V14)"
+     }
+    },
+    "allowance_note": "limit = MAX(base, base + ((sum(n*width)+sum(n*height))*2/Windows!V16 - 3)/20): rises when mean perimeter/area exceeds 3 m/m2"
+   },
+   "windows_uw_installed_inclined": {
+    "value_cell": "Verification!I73",
+    "value": "-",
+    "value_formula": "=IF(Windows!LS22=0,\"-\",IF(ISNUMBER(Windows!LS22),Windows!LS22,\"\"))",
+    "label": "Windows (UW,installed)          '",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J73",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K73",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z73),ROUND(Z73,2),Z73),\"-\")",
+    "selected_limit_cell": "Verification!Z73",
+    "selected_limit": 1.0026796997372243,
+    "formula": "=INDEX(AM73:AS73,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N73",
+    "verdict": "-",
+    "verdict_formula": "=IF(I73=\"-\",\"-\",IF(K73=\"-\",\"-\",IF(NOT(ISNUMBER(I73)),\"\",IF(OR(AND(J73=\"≤\",ROUND(I73,2)<=K73),AND(J73=\"≥\",ROUND(I73,2)>=K73)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM73",
+      "value": 0.5026796997372244,
+      "formula": "=MAX(AV73,AV73+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "2": {
+      "cell": "Verification!AN73",
+      "value": 0.7026796997372244,
+      "formula": "=MAX(AW73,AW73+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "3": {
+      "cell": "Verification!AO73",
+      "value": 1.0026796997372243,
+      "formula": "=MAX(AX73,AX73+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "4": {
+      "cell": "Verification!AP73",
+      "value": 1.1026796997372244,
+      "formula": "=MAX(AY73,AY73+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "5": {
+      "cell": "Verification!AQ73",
+      "value": 1.3026796997372243,
+      "formula": "=MAX(AZ73,AZ73+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "6": {
+      "cell": "Verification!AR73",
+      "value": 1.3026796997372243,
+      "formula": "=MAX(BA73,BA73+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "7": {
+      "cell": "Verification!AS73",
+      "value": 1.1026796997372244,
+      "formula": "=MAX(BB73,BB73+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     }
+    },
+    "per_zone_base": {
+     "1": {
+      "cell": "Verification!AV73",
+      "value": 0.5
+     },
+     "2": {
+      "cell": "Verification!AW73",
+      "value": 0.7000000000000001
+     },
+     "3": {
+      "cell": "Verification!AX73",
+      "value": 1
+     },
+     "4": {
+      "cell": "Verification!AY73",
+      "value": 1.1
+     },
+     "5": {
+      "cell": "Verification!AZ73",
+      "value": 1.3
+     },
+     "6": {
+      "cell": "Verification!BA73",
+      "value": 1.3
+     },
+     "7": {
+      "cell": "Verification!BB73",
+      "value": 1.1
+     }
+    },
+    "source": {
+     "cell": "Windows!LS22",
+     "value": 0,
+     "formula": "=IF(SUM(LS23:LS174)=0,0,SUMPRODUCT(LS23:LS174,$BA$23:$BA$174)/SUM(LS23:LS174))",
+     "header": "<=60°"
+    }
+   },
+   "windows_uw_installed_horizontal": {
+    "value_cell": "Verification!I74",
+    "value": "-",
+    "value_formula": "=IF(Windows!LT22=0,\"-\",IF(ISNUMBER(Windows!LT22),Windows!LT22,\"\"))",
+    "label": "Windows (UW,installed)          '",
+    "unit": "W/(m²K)",
+    "comparator_cell": "Verification!J74",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K74",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z74),ROUND(Z74,2),Z74),\"-\")",
+    "selected_limit_cell": "Verification!Z74",
+    "selected_limit": 1.1026796997372244,
+    "formula": "=INDEX(AM74:AS74,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N74",
+    "verdict": "-",
+    "verdict_formula": "=IF(I74=\"-\",\"-\",IF(K74=\"-\",\"-\",IF(NOT(ISNUMBER(I74)),\"\",IF(OR(AND(J74=\"≤\",ROUND(I74,2)<=K74),AND(J74=\"≥\",ROUND(I74,2)>=K74)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM74",
+      "value": 0.6026796997372244,
+      "formula": "=MAX(AV74,AV74+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "2": {
+      "cell": "Verification!AN74",
+      "value": 0.8026796997372244,
+      "formula": "=MAX(AW74,AW74+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "3": {
+      "cell": "Verification!AO74",
+      "value": 1.1026796997372244,
+      "formula": "=MAX(AX74,AX74+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "4": {
+      "cell": "Verification!AP74",
+      "value": 1.2026796997372242,
+      "formula": "=MAX(AY74,AY74+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "5": {
+      "cell": "Verification!AQ74",
+      "value": 1.4026796997372242,
+      "formula": "=MAX(AZ74,AZ74+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "6": {
+      "cell": "Verification!AR74",
+      "value": 1.4026796997372242,
+      "formula": "=MAX(BA74,BA74+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     },
+     "7": {
+      "cell": "Verification!AS74",
+      "value": 1.2026796997372242,
+      "formula": "=MAX(BB74,BB74+((SUMPRODUCT(Windows!$L$23:$L$174,Windows!$R$23:$R$174)+SUMPRODUCT(Windows!$L$23:$L$174,Windows!$S$23:$S$174))*2/Windows!$V$16-3)/20)"
+     }
+    },
+    "per_zone_base": {
+     "1": {
+      "cell": "Verification!AV74",
+      "value": 0.6
+     },
+     "2": {
+      "cell": "Verification!AW74",
+      "value": 0.8
+     },
+     "3": {
+      "cell": "Verification!AX74",
+      "value": 1.1
+     },
+     "4": {
+      "cell": "Verification!AY74",
+      "value": 1.2
+     },
+     "5": {
+      "cell": "Verification!AZ74",
+      "value": 1.4
+     },
+     "6": {
+      "cell": "Verification!BA74",
+      "value": 1.4
+     },
+     "7": {
+      "cell": "Verification!BB74",
+      "value": 1.2
+     }
+    },
+    "source": {
+     "cell": "Windows!LT22",
+     "value": 0,
+     "formula": "=IF(SUM(LT23:LT174)=0,0,SUMPRODUCT(LT23:LT174,$BA$23:$BA$174)/SUM(LT23:LT174))",
+     "header": "<=30°"
+    }
+   },
+   "glazing_g_value": {
+    "value_cell": "Verification!I75",
+    "value": 0.38999999999999974,
+    "value_formula": "=IF(ISNUMBER(SUMPRODUCT(Windows!LZ23:LZ174,Windows!$AS$23:$AS$174)/SUM(Windows!LZ23:LZ174)),SUMPRODUCT(Windows!LZ23:LZ174,Windows!$AS$23:$AS$174)/SUM(Windows!LZ23:LZ174),\"\")",
+    "label": "Glazing (g-value)",
+    "unit": "-",
+    "comparator_cell": "Verification!J75",
+    "comparator": "≥",
+    "active_limit_cell": "Verification!K75",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z75),ROUND(Z75,2),Z75),\"-\")",
+    "selected_limit_cell": "Verification!Z75",
+    "selected_limit": 0,
+    "formula": "=INDEX(AM75:AS75,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N75",
+    "verdict": "-",
+    "verdict_formula": "=IF(I75=\"-\",\"-\",IF(K75=\"-\",\"-\",IF(NOT(ISNUMBER(I75)),\"\",IF(OR(AND(J75=\"≤\",ROUND(I75,2)<=K75),AND(J75=\"≥\",ROUND(I75,2)>=K75)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM75",
+      "value": 0,
+      "formula": "=IF(OR($AB$75,AV75=\"-\"),\"-\",(Windows!$MB$29-AV77)/AV75)"
+     },
+     "2": {
+      "cell": "Verification!AN75",
+      "value": 0,
+      "formula": "=IF(OR($AB$75,AW75=\"-\"),\"-\",(Windows!$MB$29-AW77)/AW75)"
+     },
+     "3": {
+      "cell": "Verification!AO75",
+      "value": 0,
+      "formula": "=IF(OR($AB$75,AX75=\"-\"),\"-\",(Windows!$MB$29-AX77)/AX75)"
+     },
+     "4": {
+      "cell": "Verification!AP75",
+      "value": 0.18749999999999997,
+      "formula": "=IF(OR($AB$75,AY75=\"-\"),\"-\",(Windows!$MB$29-AY77)/AY75)"
+     },
+     "5": {
+      "cell": "Verification!AQ75",
+      "value": "-",
+      "formula": "=IF(OR($AB$75,AZ75=\"-\"),\"-\",(Windows!$MB$29-AZ77)/AZ75)"
+     },
+     "6": {
+      "cell": "Verification!AR75",
+      "value": "-",
+      "formula": "=IF(OR($AB$75,BA75=\"-\"),\"-\",(Windows!$MB$29-BA77)/BA75)"
+     },
+     "7": {
+      "cell": "Verification!AS75",
+      "value": "-",
+      "formula": "=IF(OR($AB$75,BB75=\"-\"),\"-\",(Windows!$MB$29-BB77)/BB75)"
+     }
+    },
+    "solar_factor_k": {
+     "1": {
+      "cell": "Verification!AV75",
+      "value": 0.7
+     },
+     "2": {
+      "cell": "Verification!AW75",
+      "value": 1
+     },
+     "3": {
+      "cell": "Verification!AX75",
+      "value": 1.6
+     },
+     "4": {
+      "cell": "Verification!AY75",
+      "value": 3.2
+     },
+     "5": {
+      "cell": "Verification!AZ75",
+      "value": "-"
+     },
+     "6": {
+      "cell": "Verification!BA75",
+      "value": "-"
+     },
+     "7": {
+      "cell": "Verification!BB75",
+      "value": "-"
+     }
+    },
+    "constant_c": {
+     "1": {
+      "cell": "Verification!AV77",
+      "value": 0
+     },
+     "2": {
+      "cell": "Verification!AW77",
+      "value": 0
+     },
+     "3": {
+      "cell": "Verification!AX77",
+      "value": 0
+     },
+     "4": {
+      "cell": "Verification!AY77",
+      "value": -0.6
+     },
+     "5": {
+      "cell": "Verification!AZ77",
+      "value": "-"
+     },
+     "6": {
+      "cell": "Verification!BA77",
+      "value": "-"
+     },
+     "7": {
+      "cell": "Verification!BB77",
+      "value": "-"
+     }
+    },
+    "k_label": "^^Solarfaktor^^",
+    "c_label": "^^Gleichungsergebnis aus EnerPHit-Verglasungsanforderung^^",
+    "waived_when_heating_below_15": {
+     "cell": "Verification!AB75",
+     "value": false,
+     "formula": "=AND(ISNUMBER(I36),ROUND(I36,0)<15)",
+     "label_cell": {
+      "cell": "Verification!AB74",
+      "value": "HWB <= 15 kWh/(m²a)?"
+     }
+    },
+    "ug_source": {
+     "cell": "Windows!MB29",
+     "value": 0,
+     "formula": "=SUMIF(Q$23:Q$175,$M16,LZ$23:LZ$175)"
+    },
+    "unresolved": "Windows!MB29 = SUMIF(Windows!Q23:Q175, Windows!M16, LZ23:LZ175); Windows!M16 holds the label 'Total or average value for all windows.' so the SUMIF matches no orientation and MB29 is 0 on this file; the g-value criterion therefore evaluates to g >= 0 here. Intent (mean Ug) not recoverable from the file."
+   },
+   "max_solar_load": {
+    "value_cell": "Verification!I76",
+    "value": 110.84171680147048,
+    "value_formula": "=IF(ISNUMBER(Cooling!AJ71),Cooling!AJ71,\"\")",
+    "label": "Glazing/sun protection (max. solar load)",
+    "unit": "kWh/(m²a)",
+    "comparator_cell": "Verification!J76",
+    "comparator": "≤",
+    "active_limit_cell": "Verification!K76",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z76),ROUND(Z76,2),Z76),\"-\")",
+    "selected_limit_cell": "Verification!Z76",
+    "selected_limit": "-",
+    "formula": "=INDEX(AM76:AS76,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N76",
+    "verdict": "-",
+    "verdict_formula": "=IF(I76=\"-\",\"-\",IF(K76=\"-\",\"-\",IF(NOT(ISNUMBER(I76)),\"\",IF(OR(AND(J76=\"≤\",ROUND(I76,0)<=K76),AND(J76=\"≥\",ROUND(I76,0)>=K76)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM76",
+      "value": "-",
+      "formula": "=IF(NOT(ISNUMBER(Cooling!$Q$88)),\"-\",IF(AND($AB$30,ROUND(Cooling!$Q$88,0)>15),100,\"-\"))"
+     },
+     "2": {
+      "cell": "Verification!AN76",
+      "value": "-",
+      "formula": "=IF(NOT(ISNUMBER(Cooling!$Q$88)),\"-\",IF(AND($AB$30,ROUND(Cooling!$Q$88,0)>15),100,\"-\"))"
+     },
+     "3": {
+      "cell": "Verification!AO76",
+      "value": "-",
+      "formula": "=IF(NOT(ISNUMBER(Cooling!$Q$88)),\"-\",IF(AND($AB$30,ROUND(Cooling!$Q$88,0)>15),100,\"-\"))"
+     },
+     "4": {
+      "cell": "Verification!AP76",
+      "value": "-",
+      "formula": "=IF(NOT(ISNUMBER(Cooling!$Q$88)),\"-\",IF(AND($AB$30,ROUND(Cooling!$Q$88,0)>15),100,\"-\"))"
+     },
+     "5": {
+      "cell": "Verification!AQ76",
+      "value": "-",
+      "formula": "=IF(NOT(ISNUMBER(Cooling!$Q$88)),\"-\",IF(AND($AB$30,ROUND(Cooling!$Q$88,0)>15),100,\"-\"))"
+     },
+     "6": {
+      "cell": "Verification!AR76",
+      "value": "-",
+      "formula": "=IF(NOT(ISNUMBER(Cooling!$Q$88)),\"-\",IF(AND($AB$30,ROUND(Cooling!$Q$88,0)>15),100,\"-\"))"
+     },
+     "7": {
+      "cell": "Verification!AS76",
+      "value": "-",
+      "formula": "=IF(NOT(ISNUMBER(Cooling!$Q$88)),\"-\",IF(AND($AB$30,ROUND(Cooling!$Q$88,0)>15),100,\"-\"))"
+     }
+    }
+   },
+   "ventilation_heat_recovery_efficiency": {
+    "value_cell": "Verification!I77",
+    "value": 79.52713645415857,
+    "value_formula": "=IF(AB77,IF(Ventilation!L32<>\"\",Ventilation!L32*100,\"\"),\"\")",
+    "label": "Ventilation (effective heat recovery efficiency)",
+    "unit": "%",
+    "comparator_cell": "Verification!J77",
+    "comparator": "≥",
+    "active_limit_cell": "Verification!K77",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z77),ROUND(Z77,2),Z77),\"-\")",
+    "selected_limit_cell": "Verification!Z77",
+    "selected_limit": 75,
+    "formula": "=INDEX(AM77:AS77,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N77",
+    "verdict": "-",
+    "verdict_formula": "=IF(I77=\"-\",\"-\",IF(K77=\"-\",\"-\",IF(NOT(ISNUMBER(I77)),\"\",IF(OR(AND(J77=\"≤\",ROUND(I77,0)<=K77),AND(J77=\"≥\",ROUND(I77,0)>=K77)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM77",
+      "value": 80
+     },
+     "2": {
+      "cell": "Verification!AN77",
+      "value": 80
+     },
+     "3": {
+      "cell": "Verification!AO77",
+      "value": 75
+     },
+     "4": {
+      "cell": "Verification!AP77",
+      "value": 75
+     },
+     "5": {
+      "cell": "Verification!AQ77",
+      "value": "-"
+     },
+     "6": {
+      "cell": "Verification!AR77",
+      "value": "-"
+     },
+     "7": {
+      "cell": "Verification!AS77",
+      "value": "-"
+     }
+    },
+    "source": {
+     "cell": "Ventilation!L32",
+     "value": 0.7952713645415856,
+     "formula": "=IF(K12=\"\",\"\",IF(K14=\"x\",N100,M52))"
+    },
+    "climate_complete_gate": {
+     "cell": "Verification!AB77",
+     "value": true,
+     "formula": "=COUNT(Climate!E26:P31,Climate!F25)=73"
+    },
+    "rounding": "ROUND(I77,0)"
+   },
+   "ventilation_humidity_recovery_efficiency": {
+    "value_cell": "Verification!I78",
+    "value": null,
+    "value_formula": "=IF(ISNUMBER(Ventilation!M32),Ventilation!M32*100,\"\")",
+    "label": "Ventilation (humidity recovery efficiency)",
+    "unit": "%",
+    "comparator_cell": "Verification!J78",
+    "comparator": "≥",
+    "active_limit_cell": "Verification!K78",
+    "active_limit": "-",
+    "active_limit_formula": "=IF($AA$18,IF(ISNUMBER(Z78),ROUND(Z78,2),Z78),\"-\")",
+    "selected_limit_cell": "Verification!Z78",
+    "selected_limit": "-",
+    "formula": "=INDEX(AM78:AS78,1,LEFT(Climate!$D$13,1))",
+    "verdict_cell": "Verification!N78",
+    "verdict": "-",
+    "verdict_formula": "=IF(I78=\"-\",\"-\",IF(K78=\"-\",\"-\",IF(NOT(ISNUMBER(I78)),\"\",IF(OR(AND(J78=\"≤\",ROUND(I78,0)<=K78),AND(J78=\"≥\",ROUND(I78,0)>=K78)),Data!$C$319,Data!$C$318))))",
+    "per_zone": {
+     "1": {
+      "cell": "Verification!AM78",
+      "value": "-"
+     },
+     "2": {
+      "cell": "Verification!AN78",
+      "value": "-"
+     },
+     "3": {
+      "cell": "Verification!AO78",
+      "value": "-"
+     },
+     "4": {
+      "cell": "Verification!AP78",
+      "value": "-"
+     },
+     "5": {
+      "cell": "Verification!AQ78",
+      "value": "-"
+     },
+     "6": {
+      "cell": "Verification!AR78",
+      "value": "-",
+      "formula": "=IF(Climate!$AC$58=1,$BE$78,$BD$78)"
+     },
+     "7": {
+      "cell": "Verification!AS78",
+      "value": "-",
+      "formula": "=IF(Climate!$AC$58=1,$BE$78,$BD$78)"
+     }
+    },
+    "source": {
+     "cell": "Ventilation!M32",
+     "value": "N/A",
+     "formula": "=IF(K12=\"\",\"\",IF(K14=\"x\",O91,N52))"
+    },
+    "humid_climate_flag": {
+     "cell": "Climate!AC58",
+     "value": 0,
+     "formula": "=IF(AM44>AH54,1,0)"
+    },
+    "humid_value": {
+     "cell": "Verification!BE78",
+     "value": 60
+    }
+   }
+  },
+  "fulfilled_cell": {
+   "cell": "Verification!AB80",
+   "value": true,
+   "formula": "=COUNTIF(N61:N78,Data!C318)+COUNTIF(N61:N78,\"\")=0",
+   "label_cell": {
+    "cell": "Verification!AC80",
+    "value": "Bauteilverfahren erfüllt"
+   },
+   "note": "Vacuous while AA18 is FALSE: every N61:N78 is '-' (neither 'No' nor blank), so the count is 0 and AB80 reads TRUE for a file that has not been checked."
+  },
+  "overall_verdict_cell": {
+   "cell": "Verification!N83",
+   "value": "No",
+   "formula": "=IF(AC11=4,\"-\",IF(COUNTIF(N36,\"\")+COUNTIF(N39:N41,\"\")+COUNTIF(N43,\"\")+COUNTIF(N53,\"\")+COUNTIF(N55,\"\")+COUNTIF(N61:N78,\"\")>0,\"\",IF(COUNTIF(N36,Data!$C$318)+COUNTIF(N39:N41,Data!$C$318)+COUNTIF(N43,Data!$C$318)+COUNTIF(N53,Data!$C$318)+COUNTIF(N55,Data!$C$318)+COUNTIF(N61:N78,Data!$C$318)>0,Data!$C$318,Data!$C$319)))"
+  },
+  "yes_no_source": {
+   "no": {
+    "cell": "Data!C318",
+    "value": "No"
+   },
+   "yes": {
+    "cell": "Data!C319",
+    "value": "Yes"
+   }
+  },
+  "enerphit_method_list_orphan": {
+   "defined_name": "PHPP_Daten_EnerPHitverfahren",
+   "resolves_to": "Data!$F$122:$F$124",
+   "cells": [
+    {
+     "cell": "Data!F122",
+     "value": null
+    },
+    {
+     "cell": "Data!F123",
+     "value": "1-Component method"
+    },
+    {
+     "cell": "Data!F124",
+     "value": "2-Energy demand method"
+    }
+   ],
+   "referenced_by": "nothing: the name occurs only in xl/workbook.xml and docProps/app.xml; no <dataValidation> in any sheet XML and no formula references it or Data!F122:F124",
+   "consequence": "the EnerPHit method is chosen only through the '21-' / '22-' prefix of Verification!T11 (Data!A124/A125); these strings are not what a tool writes"
+  },
+  "enerphit_labelled_cells_elsewhere": [
+   {
+    "cell": "Verification!AH9",
+    "value": "EnerPHit-Komponentenanforderungen"
+   },
+   {
+    "cell": "Verification!AK2",
+    "value": "EnerPHit-Komponentenanforderungen für erdberührte Bauteile"
+   },
+   {
+    "cell": "Verification!AV78",
+    "value": "^^Gleichungsergebnis aus EnerPHit-Verglasungsanforderung^^"
+   },
+   {
+    "cell": "Verification!T62",
+    "value": "EnerPHit+i"
+   },
+   {
+    "cell": "Areas!AZ2",
+    "value": "Comfort evaluation / SRI calculation for EnerPHit verification in hot and very hot climates ►"
+   },
+   {
+    "cell": "Areas!BD31",
+    "value": "Only for verification of EnerPHit \nin hot and very hot climates:"
+   },
+   {
+    "cell": "Areas!AD32",
+    "value": "EnerPHit exemption for U-value"
+   },
+   {
+    "cell": "Areas!BE32",
+    "value": "EnerPHit exemption for SRI"
+   },
+   {
+    "cell": "Windows!ES2",
+    "value": "EnerPHit exemption ►"
+   },
+   {
+    "cell": "Windows!ET20",
+    "value": "Ener- PHit "
+   },
+   {
+    "cell": "Windows!ET22",
+    "value": "Exemption"
+   }
+  ]
+ },
+ "recommendation": {
+  "recommended": "a, guarded by exactness_predicate; b for any cell whose predicate fails, or on an explicit 'switch this file to EnerPHit' request",
+  "a_read_tables_without_recalc": {
+   "zone_index": "VALUE(LEFT(Climate!D13,1))  -> 3 on this file; or Climate!AA51 directly",
+   "building_criteria_enerphit_live_cells": {
+    "specific_heating_demand": "ENERGY-DEMAND METHOD (22) ONLY: INDEX(AV36:BB36, zone) = Verification!AX36 (25) for zone 3. Verification!AO36 shows that number on a non-21 file and '-' under the component method, which applies NO heating-demand criterion — never print 'limit 25, verdict No' for a component-method check",
+    "peak_heating_load": "none (AO37 '-', AP37 blank)",
+    "cooling_demand": "Verification!AO39 / AP39 — path 1: exact iff Z43 == AO43 or NOT AB30; '-' under method 21 (no cooling-demand criterion)",
+    "overheating_frequency": "Verification!AO40 (10)",
+    "humidity_frequency": "Verification!AO41 (20)",
+    "airtightness_n50": "Verification!AO43 (1)",
+    "primary_energy": "Verification!AO53 ('-' under PER method) — path 1: exact iff Z43 == AO43 or (NOT AB30 and AE16)",
+    "per_demand": "Verification!AY55 Classic (176) / AZ55 Plus (111) / BA55 Premium (96) — NOT AO55, which copies T14's class (path 2); path 1: exact iff Z43 == AO43 or (NOT AB30 and AE16). AP55 alternative for the selected class only",
+    "renewable_generation": "Verification!AO56 / AP56"
+   },
+   "component_method_live_cells": "Verification!Z61:Z63 and Z70:Z77: zone-indexed, selector-independent. Z64:Z69 (path 4) and Z78 (path 3) depend on the selector under the gates in selector_dependency.paths; compare against I61:I78 with J61:J78 and the ROUND digits in N61:N78",
+   "classic_live_cells": "Verification!AM36..AM56 (+AN alternatives)",
+   "caveat": "AO55/AP55/AY55:BA55 depend on I36, I39 and PER!AR30; AO72:AO74 depend on window geometry. After any what-if recalc read them from the SAME recalculated workbook as the KPI values, never from the baseline graph.",
+   "measured_cone_membership": "see selector_dependency.measured_cone_membership — the former 'invariant' (4-cell exception list, 'verified' on Z61 and Z77 only) was false; the cone also contains AM39 AN39 AO39 AP39 AQ39, AM53 AO53 AQ53, AM55 AN55 AO55 AP55 AQ55 AR55, AY55 AZ55 BA55, BH55 BI55 BL53 BL55 BM55:BS55, AN56 AP56 AR56, BH56 BI56, Z64:Z69, Z78, AR64:AS69, AR78:AS78",
+   "exactness_predicate": {
+    "selector_independent": "AV36:BB36, AO40, AO41, AO43, AV55:AX55, AO56/AY56:BA56, Z61:Z63, Z70:Z77, AM61:AS63, AM70:AS77, AV72:BB74 — read as they stand",
+    "path_1_cells": {
+     "cells": "AO39 AP39 AO53 AY55 AZ55 BA55 (-> AO55) BP55:BS55",
+     "exact_iff": "Verification!Z43 == Verification!AO43  OR  (NOT Verification!AB30 AND Verification!AE16)"
+    },
+    "path_2_cells": {
+     "cells": "AP55 AP56 (and AO55)",
+     "exact_iff": "only for the class selected in T14; read AY55/AZ55/BA55 per class instead"
+    },
+    "path_3_cells": {
+     "cells": "Z78",
+     "not_exact_when": "Climate!AA51 in {6,7} AND 9.12 < Climate!AM44 <= 15 AND Verification!AC11 == 1"
+    },
+    "path_4_cells": {
+     "cells": "Z64:Z69",
+     "not_exact_when": "Climate!AA51 in {6,7} AND Climate!R60 < Verification!N28 AND Areas!AC19:AC21 non-blank AND Verification!AD11 != 21"
+    },
+    "mask": {
+     "cells": "AO36 AO39 AP39",
+     "rule": "'-' under AD11 = 21 is the answer (no such criterion), not a gap to fill from AX36"
+    },
+    "gate_cells_to_read": [
+     "Verification!Z43",
+     "Verification!AO43",
+     "Verification!AB30",
+     "Verification!AE16",
+     "Verification!AD11",
+     "Verification!AC11",
+     "Verification!AC14",
+     "Climate!AA51",
+     "Climate!AM44",
+     "Climate!R60",
+     "Verification!N28",
+     "Areas!AC19",
+     "Areas!AC20",
+     "Areas!AC21"
+    ],
+    "on_failure": "do not serve the cell as the file's EnerPHit limit: fall to (b) for that check (T9 := '2-Retrofit' first) or report limit_source: not_available_without_recalc naming the failed condition",
+    "this_file": {
+     "path_1_predicate_holds": true,
+     "zone": 3,
+     "all_cells_exact_now": true
+    }
+   }
+  },
+  "b_switch_selector_and_recalc": {
+   "writes_required": [
+    "Verification!T9 = '2-Retrofit' (Data!H124) — otherwise Data!A124/A125 are blank and W11 says 'EnerPHit is only possible for retrofits'",
+    "Verification!T11 = '21-EnerPHit (Component method)' or '22-EnerPHit (Energy demand method)'",
+    "optionally Verification!T14 — class options '30-Premium | PER (renewable)' / '20-Plus | PER (renewable)' only exist while AC11<3 (Data!P77:P78)"
+   ],
+   "what_changes": "K36/K43/K55 (+L55), K61:K78 unmask, N36/N43/N55/N61:N78/N83/AB80 become real verdicts, E2 title, K83 label, Overview!C23/B90, Variants!C15/L4, Check!F135 (n50 in (0.6,1] flag), PER!AR97/AT97/AR98/AE137 and the PER sheet's criteria-comparison text they feed (X98, AF99:AH105, AM139, AL144) — NOT the project-specific basis BL53/BL55 (has_path(PER!AR97, PER!CK68) is False). Plus the four selector->limit paths: Z43 -> Climate!P48/E49:P49/R49/T47 -> AM39:AQ39, AO53, AY55:BA55, BP55:BS55, BL53/BL55, AM55/AO55/AQ55, Cooling!I96/Q96 (numerically only with mechanical cooling, a project-specific PE/PER criterion, or a humid climate where R49 > 0); AA14 -> AN55:AR56 (only with a Plus/Premium T14); Climate!AH54 -> AC58 -> AR78:AS78, Z78 (only when leaving Passive House, zones 6-7); AG64 -> AR64:AS69, Z64:Z69 (only under 21, zones 6-7, R60 < N28, Areas!AC19:AC21 set).",
+   "what_does_not_change": "Every KPI value cell: I36, I37, I39, I40, I41, I43, I53, I55, I61:I78 are outside T11's forward cone.",
+   "cost": "one LibreOffice recalc (CLAUDE.md records ~55 s per evaluate_change on this file) plus a semantic change of the project from new build to retrofit"
+  }
+ },
+ "key_mapping": {
+  "note": "limit_table and standard_columns are keyed by the STANDARD in Verification!T11, not by class: 'passive_house' (column AM, alternative AN) is what a 'Classic' check reads; 'enerphit' (AO/AP); 'bodye_low_energy_building' (AQ/AR); 'other' (AS/AT). 'Classic' / 'Plus' / 'Premium' are classes in T14 (AC14 = 1/2/3) and only touch rows 55-56 (AV55:BA55, AY56:BA56). A consumer written to the contract sketch's 'classic' key should read 'passive_house'.",
+  "classic": "passive_house",
+  "enerphit": "enerphit",
+  "leb": "bodye_low_energy_building",
+  "other": "other"
+ },
+ "selector_dependency": {
+  "why_this_block_exists": "The first version of this file asserted 'None of AM/AO/AQ/AV..BB/Z61:Z78 depends on Verification!AC11 except AO36, AO39, AP39 and AM46:AS51', verified on two cells (Z61, Z77). The reviewer re-ran the probe and the assertion failed. This block is the measured replacement: every cell of Verification!Z:BT rows 36-56 and 61-78 tested for membership in T11's forward cone, plus the membership-aware cone, plus the shortest formula path for each dependent limit cell.",
+  "probe": {
+   "formula_forward_cone_of_T11_size": 1181,
+   "membership_forward_cone_size": 1189,
+   "membership_extra_cells": [
+    "Areas!BB41:BB140",
+    "Check!B71",
+    "Check!F71",
+    "Verification!BC20",
+    "Verification!BD20",
+    "Verification!BE14",
+    "Verification!BE23",
+    "Verification!BF14"
+   ],
+   "membership_truncated": false,
+   "membership_ranges_used": [
+    "Areas!BB41:BB140"
+   ],
+   "kpi_value_cells_in_cone": [],
+   "note": "membership_forward_cone restores the cell->collapsed-range edges the compiled graph lacks (CLAUDE.md known live bug); it adds 8 cells, none in the limit blocks, so for these blocks the formula cone is complete. For literal limit cells the quoted formulas are the primary evidence anyway."
+  },
+  "measured_cone_membership": {
+   "AL:AT_rows_36_56": {
+    "in_cone": [
+     "AO36",
+     "AM39",
+     "AN39",
+     "AO39",
+     "AP39",
+     "AQ39",
+     "AM46",
+     "AN46",
+     "AO46",
+     "AQ46",
+     "AR46",
+     "AS46",
+     "AM48",
+     "AN48",
+     "AO48",
+     "AP48",
+     "AQ48",
+     "AR48",
+     "AS48",
+     "AM49",
+     "AN49",
+     "AO49",
+     "AP49",
+     "AQ49",
+     "AR49",
+     "AS49",
+     "AM50",
+     "AN50",
+     "AO50",
+     "AP50",
+     "AQ50",
+     "AR50",
+     "AS50",
+     "AM51",
+     "AN51",
+     "AO51",
+     "AP51",
+     "AQ51",
+     "AR51",
+     "AS51",
+     "AM53",
+     "AO53",
+     "AQ53",
+     "AM55",
+     "AN55",
+     "AO55",
+     "AP55",
+     "AQ55",
+     "AR55",
+     "AN56",
+     "AP56",
+     "AR56"
+    ],
+    "not_in_cone_existing_cells": [
+     "AL36",
+     "AM36",
+     "AN36",
+     "AQ36",
+     "AS36",
+     "AT36",
+     "AL37",
+     "AM37",
+     "AN37",
+     "AO37",
+     "AQ37",
+     "AS37",
+     "AT37",
+     "AL39",
+     "AR39",
+     "AS39",
+     "AT39",
+     "AL40",
+     "AM40",
+     "AO40",
+     "AQ40",
+     "AS40",
+     "AL41",
+     "AM41",
+     "AO41",
+     "AQ41",
+     "AS41",
+     "AL43",
+     "AM43",
+     "AO43",
+     "AQ43",
+     "AS43",
+     "AM44",
+     "AM45",
+     "AN45",
+     "AO45",
+     "AP45",
+     "AQ45",
+     "AR45",
+     "AS45",
+     "AT45",
+     "AL46",
+     "AP46",
+     "AT46",
+     "AL48",
+     "AT48",
+     "AL49",
+     "AT49",
+     "AL50",
+     "AT50",
+     "AL51",
+     "AT51",
+     "AM52",
+     "AN52",
+     "AO52",
+     "AP52",
+     "AQ52",
+     "AR52",
+     "AS52",
+     "AT52",
+     "AL53",
+     "AS53",
+     "AL55",
+     "AS55",
+     "AT55",
+     "AL56",
+     "AM56",
+     "AO56",
+     "AQ56",
+     "AS56",
+     "AT56"
+    ]
+   },
+   "AV:BB_rows_36_56": {
+    "in_cone": [
+     "AY55",
+     "AZ55",
+     "BA55"
+    ],
+    "not_in_cone_existing_cells": [
+     "AV36",
+     "AW36",
+     "AX36",
+     "AY36",
+     "AZ36",
+     "BA36",
+     "BB36",
+     "AV37",
+     "AV39",
+     "AW39",
+     "AV40",
+     "AW40",
+     "AV41",
+     "AW41",
+     "AV43",
+     "AV45",
+     "AW45",
+     "AX45",
+     "AY45",
+     "AZ45",
+     "BA45",
+     "BB45",
+     "AV46",
+     "AW46",
+     "AX46",
+     "AY46",
+     "AZ46",
+     "BA46",
+     "BB46",
+     "AV48",
+     "AW48",
+     "AX48",
+     "AY48",
+     "AZ48",
+     "BA48",
+     "BB48",
+     "AV49",
+     "AW49",
+     "AX49",
+     "AY49",
+     "AZ49",
+     "BA49",
+     "BB49",
+     "AV50",
+     "AW50",
+     "AX50",
+     "AY50",
+     "AZ50",
+     "BA50",
+     "BB50",
+     "AV51",
+     "AW51",
+     "AX51",
+     "AY51",
+     "AZ51",
+     "BA51",
+     "BB51",
+     "AV53",
+     "AW53",
+     "AX53",
+     "AY53",
+     "AZ53",
+     "BA53",
+     "BB53",
+     "AV55",
+     "AW55",
+     "AX55",
+     "BB55",
+     "AV56",
+     "AW56",
+     "AX56",
+     "AY56",
+     "AZ56",
+     "BA56",
+     "BB56"
+    ]
+   },
+   "BC:BT_rows_36_56": {
+    "in_cone": [
+     "BL53",
+     "BH55",
+     "BI55",
+     "BL55",
+     "BM55",
+     "BN55",
+     "BO55",
+     "BP55",
+     "BQ55",
+     "BR55",
+     "BS55",
+     "BH56",
+     "BI56"
+    ],
+    "not_in_cone_existing_cells": [
+     "BD43",
+     "BD45",
+     "BE45",
+     "BF45",
+     "BG45",
+     "BH45",
+     "BI45",
+     "BJ45",
+     "BD46",
+     "BE46",
+     "BF46",
+     "BG46",
+     "BH46",
+     "BI46",
+     "BJ46",
+     "BD48",
+     "BE48",
+     "BF48",
+     "BG48",
+     "BH48",
+     "BI48",
+     "BJ48",
+     "BD49",
+     "BE49",
+     "BF49",
+     "BG49",
+     "BH49",
+     "BI49",
+     "BJ49",
+     "BD50",
+     "BE50",
+     "BF50",
+     "BG50",
+     "BH50",
+     "BI50",
+     "BJ50",
+     "BL50",
+     "BD51",
+     "BE51",
+     "BF51",
+     "BG51",
+     "BH51",
+     "BI51",
+     "BJ51",
+     "BL51",
+     "BM51",
+     "BP51",
+     "BS51",
+     "BC53",
+     "BD53",
+     "BE53",
+     "BF53",
+     "BG53",
+     "BK53",
+     "BM53",
+     "BN53",
+     "BO53",
+     "BP53",
+     "BQ53",
+     "BR53",
+     "BC55",
+     "BD55",
+     "BE55",
+     "BF55",
+     "BG55",
+     "BK55",
+     "BC56",
+     "BD56",
+     "BE56",
+     "BF56",
+     "BG56"
+    ]
+   },
+   "Z_rows_36_56": {
+    "in_cone": [
+     "Z36",
+     "Z37",
+     "Z39",
+     "Z40",
+     "Z41",
+     "Z43",
+     "Z46",
+     "Z47",
+     "Z48",
+     "Z49",
+     "Z50",
+     "Z51",
+     "Z53",
+     "Z55",
+     "Z56"
+    ],
+    "not_in_cone_existing_cells": []
+   },
+   "Z_rows_61_78": {
+    "in_cone": [
+     "Z64",
+     "Z65",
+     "Z66",
+     "Z67",
+     "Z68",
+     "Z69",
+     "Z78"
+    ],
+    "not_in_cone_existing_cells": [
+     "Z61",
+     "Z62",
+     "Z63",
+     "Z70",
+     "Z71",
+     "Z72",
+     "Z73",
+     "Z74",
+     "Z75",
+     "Z76",
+     "Z77"
+    ]
+   },
+   "AM:AS_rows_61_78": {
+    "in_cone": [
+     "AR64",
+     "AS64",
+     "AR65",
+     "AS65",
+     "AR66",
+     "AS66",
+     "AR67",
+     "AS67",
+     "AR68",
+     "AS68",
+     "AR69",
+     "AS69",
+     "AR78",
+     "AS78"
+    ],
+    "not_in_cone_existing_cells": [
+     "AM61",
+     "AN61",
+     "AO61",
+     "AP61",
+     "AQ61",
+     "AR61",
+     "AS61",
+     "AM62",
+     "AN62",
+     "AO62",
+     "AP62",
+     "AQ62",
+     "AR62",
+     "AS62",
+     "AM63",
+     "AN63",
+     "AO63",
+     "AP63",
+     "AQ63",
+     "AR63",
+     "AS63",
+     "AM64",
+     "AN64",
+     "AO64",
+     "AP64",
+     "AQ64",
+     "AM65",
+     "AN65",
+     "AO65",
+     "AP65",
+     "AQ65",
+     "AM66",
+     "AN66",
+     "AO66",
+     "AP66",
+     "AQ66",
+     "AM67",
+     "AN67",
+     "AO67",
+     "AP67",
+     "AQ67",
+     "AM68",
+     "AN68",
+     "AO68",
+     "AP68",
+     "AQ68",
+     "AM69",
+     "AN69",
+     "AO69",
+     "AP69",
+     "AQ69",
+     "AM70",
+     "AN70",
+     "AO70",
+     "AP70",
+     "AQ70",
+     "AR70",
+     "AS70",
+     "AM71",
+     "AN71",
+     "AO71",
+     "AP71",
+     "AQ71",
+     "AR71",
+     "AS71",
+     "AM72",
+     "AN72",
+     "AO72",
+     "AP72",
+     "AQ72",
+     "AR72",
+     "AS72",
+     "AM73",
+     "AN73",
+     "AO73",
+     "AP73",
+     "AQ73",
+     "AR73",
+     "AS73",
+     "AM74",
+     "AN74",
+     "AO74",
+     "AP74",
+     "AQ74",
+     "AR74",
+     "AS74",
+     "AM75",
+     "AN75",
+     "AO75",
+     "AP75",
+     "AQ75",
+     "AR75",
+     "AS75",
+     "AM76",
+     "AN76",
+     "AO76",
+     "AP76",
+     "AQ76",
+     "AR76",
+     "AS76",
+     "AM77",
+     "AN77",
+     "AO77",
+     "AP77",
+     "AQ77",
+     "AR77",
+     "AS77",
+     "AM78",
+     "AN78",
+     "AO78",
+     "AP78",
+     "AQ78"
+    ]
+   },
+   "AV:BB_rows_61_78": {
+    "in_cone": [],
+    "not_in_cone_existing_cells": [
+     "AV70",
+     "AV71",
+     "AW71",
+     "AX71",
+     "AY71",
+     "AZ71",
+     "BA71",
+     "BB71",
+     "AV72",
+     "AW72",
+     "AX72",
+     "AY72",
+     "AZ72",
+     "BA72",
+     "BB72",
+     "AV73",
+     "AW73",
+     "AX73",
+     "AY73",
+     "AZ73",
+     "BA73",
+     "BB73",
+     "AV74",
+     "AW74",
+     "AX74",
+     "AY74",
+     "AZ74",
+     "BA74",
+     "BB74",
+     "AV75",
+     "AW75",
+     "AX75",
+     "AY75",
+     "AZ75",
+     "BA75",
+     "BB75",
+     "AV76",
+     "AV77",
+     "AW77",
+     "AX77",
+     "AY77",
+     "AZ77",
+     "BA77",
+     "BB77",
+     "AV78"
+    ]
+   }
+  },
+  "paths": {
+   "path_1_n50_limit_to_dehumidification_allowance": {
+    "name": "active n50 limit -> allowable dehumidification demand -> cooling / PE / PER limits of every standard",
+    "not_recorded_in_first_version": "the edge Verification!Z43 -> Climate!P48",
+    "shortest_path_to_AO55": [
+     "Verification!T11",
+     "Verification!AC11",
+     "Verification!Z43",
+     "Climate!P48",
+     "Climate!E49",
+     "Climate!R49",
+     "Verification!AM39",
+     "Verification!AY55",
+     "Verification!AO55"
+    ],
+    "shortest_path_to_AM55_via_project_specific_basis": [
+     "Verification!T11",
+     "Verification!AC11",
+     "Verification!Z43",
+     "Climate!P48",
+     "Climate!E49",
+     "Climate!R49",
+     "PER!CG34",
+     "PER!CI34",
+     "PER!CK34",
+     "PER!CK39",
+     "PER!CK65",
+     "PER!CK68",
+     "Verification!BL55",
+     "Verification!BM55",
+     "Verification!AM55"
+    ],
+    "shortest_path_to_AO53": [
+     "Verification!T11",
+     "Verification!AC11",
+     "Verification!Z43",
+     "Climate!P48",
+     "Climate!E49",
+     "Climate!R49",
+     "Verification!AM39",
+     "Verification!AO53"
+    ],
+    "simple_paths_to_AO55_up_to_8_edges": 72,
+    "sole_route_through_Z43": {
+     "test": "remove node Verification!Z43, re-test has_path from T11",
+     "disconnected": {
+      "Verification!AM39": true,
+      "Verification!AY55": true,
+      "Verification!AO55": true,
+      "Verification!AO53": true,
+      "Verification!BL53": true,
+      "Verification!BL55": true,
+      "Verification!AM55": true
+     }
+    },
+    "cells": [
+     {
+      "cell": "Verification!Z43",
+      "value": 1,
+      "formula": "=INDEX(AL43:AT43,1,$AC$11*2)",
+      "meaning": "active n50 limit: AM43 (0.6) under Passive House, AO43 (1) under EnerPHit, AQ43 (1) under LEB, AS43 ('-') under Other"
+     },
+     {
+      "cell": "Ventilation!Z19",
+      "value": 0.07,
+      "meaning": "wind-protection coefficient, '2-Moderate protection' (AA19)"
+     },
+     {
+      "cell": "Ventilation!AE8",
+      "value": 2.5,
+      "meaning": "room height default, m (AB8 'Raumhöhe: Default')"
+     },
+     {
+      "cell": "Climate!P48",
+      "value": 0.17500000000000002,
+      "formula": "=Verification!Z43*Ventilation!Z19*Ventilation!AE8",
+      "meaning": "infiltration term of the allowable latent cooling demand (row label D48 'zulässiger latenter Kühlbedarf')"
+     },
+     {
+      "cell": "Climate!E49",
+      "value": 0,
+      "formula": "=IF(ISNUMBER(E32),MAX(0,($J$48+(E32-$H$48)*(IF(E32>$H$48,(1-$N$48),1)*$F$48+$P$48)*1.18*0.8)*$L$48*E24*0.024),0)",
+      "meaning": "January allowable latent demand; F49..P49 identical per month; E32 = monthly dew point, H48 = 17 °C, J48 = moisture gains (SummVent!N102), F48 = summer air change, N48 = 0.6, L48 = 0.7 kWh/kg"
+     },
+     {
+      "cell": "Climate!H48",
+      "value": 17
+     },
+     {
+      "cell": "Climate!J48",
+      "value": 2.4699973094856467,
+      "formula": "=SummVent!N102"
+     },
+     {
+      "cell": "Climate!F48",
+      "value": 1,
+      "formula": "=IF(Verification!AD21=1,1,(SummVent!L14+SummVent!L21+SummVent!L25)*Ventilation!P7)"
+     },
+     {
+      "cell": "Climate!L48",
+      "value": 0.7
+     },
+     {
+      "cell": "Climate!N48",
+      "value": 0.6
+     },
+     {
+      "cell": "Climate!R49",
+      "value": 0,
+      "formula": "=SUM(E49:P49)",
+      "meaning": "annual allowable latent (dehumidification) demand; 0 on this file for any Z43 because every month clips at 0"
+     },
+     {
+      "cell": "Climate!T47",
+      "value": 0,
+      "formula": "=R47+R49"
+     },
+     {
+      "cell": "Verification!AM39",
+      "value": "-",
+      "formula": "=IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(15+Climate!R49),ROUND(15+Climate!R49,0),\"\"),\"-\"))"
+     },
+     {
+      "cell": "Verification!AN39",
+      "value": "-",
+      "formula": "=IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(Climate!T47),ROUND(Climate!T47,0),\"\"),\"-\"))"
+     },
+     {
+      "cell": "Verification!AO39",
+      "value": "-",
+      "formula": "=IF(AG36,\"-\",IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(15+Climate!R49),ROUND(15+Climate!R49,0),\"\"),\"-\")))"
+     },
+     {
+      "cell": "Verification!AP39",
+      "value": "-",
+      "formula": "=IF(AG36,\"-\",IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(Climate!T47),ROUND(Climate!T47,0),\"\"),\"-\")))"
+     },
+     {
+      "cell": "Verification!AQ39",
+      "value": "-",
+      "formula": "=IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(AM39+AN39),MAX(AM39,AN39)+15,\"\"),\"-\"))"
+     },
+     {
+      "cell": "Verification!AG39",
+      "value": false,
+      "formula": "=OR(SummVent!N103<>12,N28<>25)"
+     },
+     {
+      "cell": "Verification!AB30",
+      "value": false,
+      "formula": "=N30=\"x\"",
+      "meaning": "mechanical cooling flag: N30 = 'x' (label M30)"
+     },
+     {
+      "cell": "Verification!N30",
+      "value": null
+     },
+     {
+      "cell": "Verification!AO53",
+      "value": "-",
+      "formula": "=IF(AA15,IF(AE16,AG53,BL53)+MAX((I36-15)*1.2,0)+IF(AB30,MAX(I39-MAX(AM39:AN39),0),0),\"-\")"
+     },
+     {
+      "cell": "Verification!AY55",
+      "value": 176,
+      "formula": "=AV55+ROUNDUP(MAX($I$36-15,0)*PER!$AR$30+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     {
+      "cell": "Verification!AZ55",
+      "value": 111,
+      "formula": "=AW55+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     {
+      "cell": "Verification!BA55",
+      "value": 96,
+      "formula": "=AX55+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     {
+      "cell": "Verification!BP55",
+      "value": 168,
+      "formula": "=BL55+ROUNDUP(MAX($I$36-15,0)*PER!$AR$30+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     {
+      "cell": "Verification!BQ55",
+      "value": 103,
+      "formula": "=BL55-15+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     {
+      "cell": "Verification!BR55",
+      "value": 88,
+      "formula": "=BL55-30+ROUNDUP(MAX($I$36-15,0)+IF($AB$30,MAX($I$39-MAX($AM$39,$AN$39),0)*(1/2),0),0)"
+     },
+     {
+      "cell": "Verification!AO55",
+      "value": 176,
+      "formula": "=IF($AA$16,IF(OR(AE16,INDEX($AY$55:$BA$55,1,AC14)>INDEX($BP$55:$BR$55,1,AC14)),INDEX($AY$55:$BA$55,1,AC14),INDEX($BP$55:$BR$55,1,AC14)),\"-\")"
+     },
+     {
+      "cell": "PER!CG34",
+      "value": 0,
+      "formula": "=IF($Z$7>0,Climate!R49,\"\")",
+      "meaning": "'Electricity dehumidification' — takes the allowable latent demand; Z7 = TFA (Areas!L8)"
+     },
+     {
+      "cell": "PER!CI34",
+      "value": 0,
+      "formula": "=IF($Z$7>0,CG34/CH34,\"\")"
+     },
+     {
+      "cell": "PER!CK34",
+      "value": 0,
+      "formula": "=IF(ISNUMBER(CI34),CI34*CJ34,\"\")"
+     },
+     {
+      "cell": "PER!CM34",
+      "value": 0,
+      "formula": "=IF(ISNUMBER(CI34),CI34*CL34,\"\")"
+     },
+     {
+      "cell": "PER!CK39",
+      "value": 2.93589839183808,
+      "formula": "=SUM(CK33:CK37)"
+     },
+     {
+      "cell": "PER!CM39",
+      "value": 5.0888905458526725,
+      "formula": "=SUM(CM33:CM37)"
+     },
+     {
+      "cell": "PER!CK65",
+      "value": 57.91813276145773,
+      "formula": "=SUM(CK28,CK39,CK50,CK61)"
+     },
+     {
+      "cell": "PER!CK68",
+      "value": 52,
+      "formula": "=ROUND(SUM(CK65:CK66),0)"
+     },
+     {
+      "cell": "PER!CM68",
+      "value": 106,
+      "formula": "=ROUND(SUM(CM28,CM39,CM50,CM61),0)"
+     },
+     {
+      "cell": "Verification!BL55",
+      "value": 52,
+      "formula": "=PER!CK68"
+     },
+     {
+      "cell": "Verification!BM55",
+      "value": 52,
+      "formula": "=BL55"
+     },
+     {
+      "cell": "Verification!BN55",
+      "value": 37,
+      "formula": "=BL55-15"
+     },
+     {
+      "cell": "Verification!BO55",
+      "value": 22,
+      "formula": "=BL55-30"
+     },
+     {
+      "cell": "Verification!BS55",
+      "value": 67,
+      "formula": "=BL55+15"
+     },
+     {
+      "cell": "Verification!BL53",
+      "value": 120,
+      "formula": "=IF(PER!CM68<AG53,AG53,PER!CM68)"
+     },
+     {
+      "cell": "Verification!AM55",
+      "value": 60,
+      "formula": "=IF($AA$16,IF(OR(AE16,INDEX($AV$55:$AX$55,1,AC14)>INDEX($BM$55:$BO$55,1,AC14)),INDEX($AV$55:$AX$55,1,AC14),INDEX($BM$55:$BO$55,1,AC14)),\"-\")"
+     },
+     {
+      "cell": "Verification!AQ55",
+      "value": 75,
+      "formula": "=IF($AA$16,IF(OR(AE16,BS55<75),75,BS55),\"-\")"
+     },
+     {
+      "cell": "Verification!AM53",
+      "value": "-",
+      "formula": "=IF(AA15,IF(AE16,AG53,BL53),\"-\")"
+     },
+     {
+      "cell": "Verification!AQ53",
+      "value": "-",
+      "formula": "=IF(AA15,IF(AE16,AG53,BL53),\"-\")"
+     },
+     {
+      "cell": "Cooling!I96",
+      "value": 0,
+      "formula": "=IF(ISNUMBER(Climate!R49),Climate!R49,\"\")"
+     },
+     {
+      "cell": "Cooling!Q96",
+      "value": "Yes",
+      "formula": "=IF(Q94=\"\",\"\",IF(ROUND(Q94,0)<=I96,\"Yes\",\"No\"))"
+     }
+    ],
+    "gates": {
+     "AM39_AN39_AO39_AP39_AQ39_numeric_only_if": "Verification!AB30 (N30='x', mechanical cooling)",
+     "cooling_excess_term_of_AO53_AY55_AZ55_BA55_BP55_BQ55_BR55_nonzero_only_if": "Verification!AB30",
+     "BL53_BL55_reach_AM53_AQ53_AM55_AQ55_and_AO55_consults_BP55_BR55_only_if": "Verification!AE16 = FALSE (T16 = '2-Project-specific')",
+     "R49_moves_with_Z43_only_if": "at least one month's bracket in Climate!E49:P49 is positive (dew point E32 high against H48 = 17 °C and gains J48); on this De Bilt file R49 = 0 for any Z43"
+    },
+    "exact_for_enerphit_iff": "Verification!Z43 == Verification!AO43 (file already has the 1.0 n50 limit active: AC11 in {2,3})  OR  (NOT Verification!AB30 AND Verification!AE16)",
+    "concrete_failure_prevented": "a file with T11 = '10-Passive House' (Z43 = 0.6) and N30 = 'x': its AO55/AY55 carry a half-cooling-excess term measured against 15 + R49(0.6) instead of 15 + R49(1.0); serving AO55 as 'the EnerPHit PER limit, limit_source: workbook' is a wrong number with a verified badge. Same for AO39/AP39 and AO53.",
+    "this_file": {
+     "Z43": 1,
+     "AO43": 1,
+     "AB30": false,
+     "AE16": true,
+     "R49": 0,
+     "predicate_holds": true
+    }
+   },
+   "path_2_class_flag": {
+    "name": "class flag AA14 -> PER alternative / renewables cells",
+    "shortest_path_to_AP55": [
+     "Verification!T11",
+     "Verification!AC11",
+     "Verification!AA14",
+     "Verification!AP55"
+    ],
+    "simple_paths_to_AP55_up_to_8_edges": 1,
+    "cells": [
+     {
+      "cell": "Verification!AA14",
+      "value": false,
+      "formula": "=AND(OR(AC11=1,AC11=2),OR(AC14=2,AC14=3))",
+      "label": "plus oder premium?"
+     },
+     {
+      "cell": "Verification!AC14",
+      "value": 1,
+      "formula": "=VALUE(LEFT(T14,1))"
+     },
+     {
+      "cell": "Verification!AN55",
+      "value": 75,
+      "formula": "=IF($AA$16,MAX(MIN(ROUND($I$55,0),INDEX($BB$55:$BD$55,1,1+(AC14-1)*$AA$14)+AM55),INDEX($BE$55:$BG$55,1,1+(AC14-1)*$AA$14)+AM55),\"-\")"
+     },
+     {
+      "cell": "Verification!AP55",
+      "value": 176,
+      "formula": "=IF($AA$16,MAX(MIN(ROUND($I$55,0),INDEX($BB$55:$BD$55,1,1+(AC14-1)*$AA$14)+AO55),INDEX($BE$55:$BG$55,1,1+(AC14-1)*$AA$14)+AO55),\"-\")"
+     },
+     {
+      "cell": "Verification!AR55",
+      "value": 90,
+      "formula": "=IF($AA$16,MAX(MIN(ROUND($I$55,0),INDEX($BB$55:$BD$55,1,1+(1-1)*$AA$14)+AQ55),INDEX($BE$55:$BG$55,1,1)+AQ55),\"-\")"
+     },
+     {
+      "cell": "Verification!BH55",
+      "value": 15,
+      "formula": "=INDEX(BB55:BD55,1,1+(AC14-1)*$AA$14)"
+     },
+     {
+      "cell": "Verification!BI55",
+      "value": 0,
+      "formula": "=INDEX(BE55:BG55,1,1+(AC14-1)*$AA$14)"
+     },
+     {
+      "cell": "Verification!BH56",
+      "value": 0,
+      "formula": "=INDEX(BB56:BD56,1,1+(AC14-1)*$AA$14)"
+     },
+     {
+      "cell": "Verification!BI56",
+      "value": 0,
+      "formula": "=INDEX(BE56:BG56,1,1+(AC14-1)*$AA$14)"
+     },
+     {
+      "cell": "Verification!AN56",
+      "value": "-",
+      "formula": "=IF(ISNUMBER($AG$56),IF($AA$16,IF(ISNUMBER(AM56),AM56,0)+ROUND((AN55-AM55)/$AG$56,0),\"-\"),IF($AA$14,\"\",\"-\"))"
+     },
+     {
+      "cell": "Verification!AP56",
+      "value": "-",
+      "formula": "=IF(ISNUMBER($AG$56),IF($AA$16,IF(ISNUMBER(AO56),AO56,0)+ROUND((AP55-AO55)/$AG$56,0),\"-\"),IF($AA$14,\"\",\"-\"))"
+     },
+     {
+      "cell": "Verification!AR56",
+      "value": "-",
+      "formula": "=IF(ISNUMBER($AG$56),IF($AA$16,IF(ISNUMBER(AQ56),AQ56,0)+ROUND((AR55-AQ55)/$AG$56,0),\"-\"),IF($AA$14,\"\",\"-\"))"
+     },
+     {
+      "cell": "Verification!BB55",
+      "value": 15
+     },
+     {
+      "cell": "Verification!BC55",
+      "value": 15
+     },
+     {
+      "cell": "Verification!BD55",
+      "value": 15
+     },
+     {
+      "cell": "Verification!BE55",
+      "value": 0
+     },
+     {
+      "cell": "Verification!BF55",
+      "value": 0,
+      "formula": "=IF(ISNUMBER($AG$56),MAX(-BC55,-AZ56*$AG$56),0)"
+     },
+     {
+      "cell": "Verification!BG55",
+      "value": 0,
+      "formula": "=IF(ISNUMBER($AG$56),MAX(-BD55,-BA56*$AG$56),0)"
+     }
+    ],
+    "gate": "index 1+(AC14-1)*AA14 is 1 whenever AC14 = 1 (Classic); AA14 is identical under Passive House and EnerPHit (OR(AC11=1,AC11=2)), so a number changes only on an AC11 >= 3 file whose T14 still carries a Plus/Premium string (AC14 in {2,3}) — a state the validation list does not offer (Data!P77/P78 blank for AC11 >= 3) but W14 does not flag",
+    "tool_consequence": "AO55 = INDEX(AY55:BA55,1,AC14) copies the class in T14; read AY55 (Classic) / AZ55 (Plus) / BA55 (Premium) directly, and use AP55/AP56 only for the class the file has selected",
+    "this_file": {
+     "AC14": 1,
+     "AA14": false
+    }
+   },
+   "path_3_humidity_recovery_threshold": {
+    "name": "dehumidification threshold AH54 -> humidity-recovery requirement in zones 6-7",
+    "shortest_path_to_Z78": [
+     "Verification!T11",
+     "Verification!AC11",
+     "Climate!AH54",
+     "Climate!AC58",
+     "Verification!AR78",
+     "Verification!Z78"
+    ],
+    "simple_paths_to_Z78_up_to_8_edges": 2,
+    "cells": [
+     {
+      "cell": "Climate!AH54",
+      "value": 15,
+      "formula": "=IF(Verification!AC11=1,9.12,15)",
+      "label": "FRG-Entfeuchtungsschwellenwert"
+     },
+     {
+      "cell": "Climate!AM44",
+      "value": 0,
+      "formula": "=SUM(AA44:AL44)",
+      "label": "Entfeuchtungsgradstunden"
+     },
+     {
+      "cell": "Climate!AO44",
+      "value": 17,
+      "meaning": "dew-point base for the dehumidification degree-hours, °C"
+     },
+     {
+      "cell": "Climate!AC58",
+      "value": 0,
+      "formula": "=IF(AM44>AH54,1,0)"
+     },
+     {
+      "cell": "Climate!AA58",
+      "value": "No",
+      "formula": "=IF(SUM(AB58:AC58)>=1,AA59,AB59)"
+     },
+     {
+      "cell": "Climate!AC59",
+      "value": null,
+      "formula": "=IF(AA58=AA59,IF(AB58=1,\": \"&AB57,IF(AC58=1,\": \"&AC57,\"\")),\"\")"
+     },
+     {
+      "cell": "Verification!AR78",
+      "value": "-",
+      "formula": "=IF(Climate!$AC$58=1,$BE$78,$BD$78)"
+     },
+     {
+      "cell": "Verification!AS78",
+      "value": "-",
+      "formula": "=IF(Climate!$AC$58=1,$BE$78,$BD$78)"
+     },
+     {
+      "cell": "Verification!BD78",
+      "value": "-"
+     },
+     {
+      "cell": "Verification!BE78",
+      "value": 60
+     },
+     {
+      "cell": "Verification!AM78",
+      "value": "-"
+     },
+     {
+      "cell": "Verification!AQ78",
+      "value": "-"
+     },
+     {
+      "cell": "Verification!Z78",
+      "value": "-",
+      "formula": "=INDEX(AM78:AS78,1,LEFT(Climate!$D$13,1))"
+     }
+    ],
+    "gate": "zone (Climate!AA51) in {6,7} AND 9.12 < Climate!AM44 <= 15: a Passive-House-selected file (threshold 9.12) prints Z78 = 60 where the same file under EnerPHit (threshold 15) prints '-'; zones 1-5 index literal '-' cells (AM78:AQ78) and are exact regardless",
+    "this_file": {
+     "zone": 3,
+     "AM44": 0,
+     "AH54": 15,
+     "AC58": 0,
+     "Z78": "-"
+    }
+   },
+   "path_4_component_method_hot_zones": {
+    "name": "component-method 'cannot be determined' flag AG64 -> temperature-zone rows 64-69 in zones 6-7",
+    "shortest_path_to_Z64": [
+     "Verification!T11",
+     "Verification!AD11",
+     "Verification!AG64",
+     "Verification!AR64",
+     "Verification!Z64"
+    ],
+    "simple_paths_to_Z64_up_to_8_edges": 2,
+    "cells": [
+     {
+      "cell": "Verification!AG64",
+      "value": false,
+      "formula": "=AND(Climate!$AA$51>5,Climate!$R$60<$N$28,$AD$11=21)"
+     },
+     {
+      "cell": "Verification!W64",
+      "value": null,
+      "formula": "=IF($AG$64,\"Criterion cannot be determined\",\"\")"
+     },
+     {
+      "cell": "Climate!R60",
+      "value": 17.014666666666667,
+      "formula": "=IF(G60>=18,SUMIF(E60:P60,\">=18\")/COUNTIF(E60:P60,\">=18\"),AVERAGE(E60:G60))",
+      "label": "sortierte Temperatur (pro heißestem Monat)"
+     },
+     {
+      "cell": "Verification!N28",
+      "value": 25,
+      "label": "Interior temp. summer [°C]:"
+     },
+     {
+      "cell": "Areas!AC19",
+      "value": null,
+      "meaning": "cooling-demand reduction factor of temperature zone X (AC17:AC18 'Cooling demand'); AC20/AC21 = zones Y/Z; Areas!Z19:Z21 are the heating-demand factors used by AM64:AQ64"
+     },
+     {
+      "cell": "Areas!AC20",
+      "value": null
+     },
+     {
+      "cell": "Areas!AC21",
+      "value": null
+     },
+     {
+      "cell": "Areas!Z19",
+      "value": null
+     },
+     {
+      "cell": "Areas!Z20",
+      "value": null
+     },
+     {
+      "cell": "Areas!Z21",
+      "value": null
+     },
+     {
+      "cell": "Verification!AM64",
+      "value": 0.09,
+      "formula": "=IF(Areas!$Z19=\"\",AM$61,IF(Areas!$Z19<=0,\"-\",IF(AM$61/Areas!$Z19>7,\"-\",AM$61/Areas!$Z19)))"
+     },
+     {
+      "cell": "Verification!AR64",
+      "value": 0.5,
+      "formula": "=IF(Areas!$AC19=\"\",AR$61,IF(OR($AG$64,Areas!$AC19<=0),\"-\",IF(AR$61/Areas!$AC19>7,\"-\",AR$61/Areas!$AC19)))"
+     },
+     {
+      "cell": "Verification!AS64",
+      "value": 0.25,
+      "formula": "=IF(Areas!$AC19=\"\",AS$61,IF(OR($AG$64,Areas!$AC19<=0),\"-\",IF(AS$61/Areas!$AC19>7,\"-\",AS$61/Areas!$AC19)))"
+     },
+     {
+      "cell": "Verification!AR69",
+      "value": 0.75,
+      "formula": "=IF(Areas!$AC21=\"\",AR$63,IF(OR($AG$64,Areas!$AC21<=0),\"-\",IF(AR$63/Areas!$AC21>7,\"-\",AR$63/Areas!$AC21)))"
+     },
+     {
+      "cell": "Verification!AS69",
+      "value": 0.45,
+      "formula": "=IF(Areas!$AC21=\"\",AS$63,IF(OR($AG$64,Areas!$AC21<=0),\"-\",IF(AS$63/Areas!$AC21>7,\"-\",AS$63/Areas!$AC21)))"
+     },
+     {
+      "cell": "Verification!Z64",
+      "value": 0.15,
+      "formula": "=INDEX(AM64:AS64,1,LEFT(Climate!$D$13,1))"
+     },
+     {
+      "cell": "Verification!Z69",
+      "value": 0.35,
+      "formula": "=INDEX(AM69:AS69,1,LEFT(Climate!$D$13,1))"
+     }
+    ],
+    "gate": "zone (Climate!AA51) in {6,7} AND Climate!R60 < Verification!N28 AND Areas!AC19 (resp. AC20, AC21) non-blank: a non-21 file prints AR61/AC19 where the component method prints '-'. With Areas!AC19:AC21 blank, AR64 = AR61 before the flag is consulted and the rows are exact",
+    "this_file": {
+     "zone": 3,
+     "R60": 17.014666666666667,
+     "N28": 25,
+     "AC19": null,
+     "AG64": false
+    }
+   },
+   "mask_AG36_component_method": {
+    "name": "AG36 = (AD11 = 21): component method applies no heating-demand and no cooling-demand criterion",
+    "shortest_path_to_AO36": [
+     "Verification!T11",
+     "Verification!AD11",
+     "Verification!AG36",
+     "Verification!AO36"
+    ],
+    "cells": [
+     {
+      "cell": "Verification!AG36",
+      "value": false,
+      "formula": "=AD11=21",
+      "label": "Bauteilverfahren?"
+     },
+     {
+      "cell": "Verification!AO36",
+      "value": 25,
+      "formula": "=IF(AG36,\"-\",INDEX($AV$36:$BB$36,1,VALUE(LEFT(Climate!D13,1))))"
+     },
+     {
+      "cell": "Verification!AO39",
+      "value": "-",
+      "formula": "=IF(AG36,\"-\",IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(15+Climate!R49),ROUND(15+Climate!R49,0),\"\"),\"-\")))"
+     },
+     {
+      "cell": "Verification!AP39",
+      "value": "-",
+      "formula": "=IF(AG36,\"-\",IF($AG$39,\"\",IF($AB$30,IF(ISNUMBER(Climate!T47),ROUND(Climate!T47,0),\"\"),\"-\")))"
+     },
+     {
+      "cell": "Verification!AX36",
+      "value": 25,
+      "meaning": "= INDEX(AV36:BB36, 3): the ENERGY-DEMAND-METHOD (22) heating limit for zone 3"
+     }
+    ],
+    "tool_rule": "the 25 that AO36 shows on a non-21 file is the energy-demand-method (22) limit INDEX(AV36:BB36, zone); under the component method (21) the answer is 'no heating-demand criterion', never 'limit 25, verdict No'"
+   },
+   "comfort_rows_LEB_branch": {
+    "name": "AM46:AS51 switch to BD:BJ when AC11 = 3 (LEB); Z46 '-' and AC46 = 8 when AC11 = 4",
+    "cells": [
+     {
+      "cell": "Verification!AM46",
+      "value": 0.8,
+      "formula": "=IF($AC$11=3,BD46,AV46)"
+     },
+     {
+      "cell": "Verification!AO46",
+      "value": 0.7,
+      "formula": "=IF($AC$11=3,BF46,AX46)"
+     },
+     {
+      "cell": "Verification!Z46",
+      "value": 0.460843408624557,
+      "formula": "=IF(AC11=4,\"-\",Climate!AZ42)"
+     },
+     {
+      "cell": "Verification!AC46",
+      "value": "3",
+      "formula": "=IF(AC11=4,8,LEFT(Climate!$D$13,1))"
+     }
+    ],
+    "note": "not EnerPHit-specific; check_compliance does not read them today"
+   }
+  },
+  "selector_independent_limit_cells": {
+   "building_criteria": [
+    "Verification!AV36:BB36",
+    "Verification!AM36",
+    "Verification!AQ36",
+    "Verification!AN37",
+    "Verification!AM40",
+    "Verification!AO40",
+    "Verification!AQ40",
+    "Verification!AM41",
+    "Verification!AO41",
+    "Verification!AQ41",
+    "Verification!AM43",
+    "Verification!AO43",
+    "Verification!AQ43",
+    "Verification!AV55:AX55",
+    "Verification!AM56",
+    "Verification!AO56",
+    "Verification!AV56:BA56"
+   ],
+   "component_method": [
+    "Verification!Z61",
+    "Verification!Z62",
+    "Verification!Z63",
+    "Verification!Z70:Z77",
+    "Verification!AM61:AS63",
+    "Verification!AM70:AS77",
+    "Verification!AV72:BB74",
+    "Verification!AV75:AY77"
+   ],
+   "evidence": "none is in the formula cone or the membership cone; each is a literal, an IF over literals gated by N28 / SummVent!N103 / AB30, an INDEX into such cells, or (rows 62, 72-75) a function of the design that the selector does not enter"
+  },
+  "other_selector_cells": {
+   "Verification!T14_class": {
+    "cone_size": 173,
+    "limit_block_cells_reached": [
+     "Z53",
+     "AB53",
+     "AC53",
+     "AD53",
+     "AE53",
+     "AF53",
+     "AM53",
+     "AO53",
+     "AQ53",
+     "Z55",
+     "AA55",
+     "AB55",
+     "AC55",
+     "AD55",
+     "AM55",
+     "AN55",
+     "AO55",
+     "AP55",
+     "AQ55",
+     "AR55",
+     "BH55",
+     "BI55",
+     "Z56",
+     "AA56",
+     "AB56",
+     "AC56",
+     "AM56",
+     "AN56",
+     "AO56",
+     "AP56",
+     "AR56",
+     "BH56",
+     "BI56"
+    ]
+   },
+   "Verification!T16_pe_criterion": {
+    "cone_size": 222,
+    "limit_block_cells_reached": [
+     "Z53",
+     "AB53",
+     "AC53",
+     "AD53",
+     "AE53",
+     "AF53",
+     "AM53",
+     "AO53",
+     "AQ53",
+     "Z55",
+     "AA55",
+     "AB55",
+     "AC55",
+     "AD55",
+     "AM55",
+     "AN55",
+     "AO55",
+     "AP55",
+     "AQ55",
+     "AR55",
+     "Z56",
+     "AA56",
+     "AB56",
+     "AC56",
+     "AN56",
+     "AP56",
+     "AR56"
+    ]
+   },
+   "Verification!T9_new_or_retrofit": {
+    "cone_size": 13,
+    "limit_block_cells_reached": []
+   },
+   "Verification!N30_mechanical_cooling_not_a_selector_but_path1_gate": {
+    "cone_size": 37856,
+    "limit_block_cells_reached": [
+     "AB36",
+     "AC36",
+     "AD36",
+     "Z37",
+     "AA37",
+     "AB37",
+     "AC37",
+     "AN37",
+     "Z39",
+     "AA39",
+     "AM39",
+     "AN39",
+     "AO39",
+     "AP39",
+     "AQ39",
+     "Z40",
+     "AM40",
+     "AO40",
+     "AQ40",
+     "Z41",
+     "AM41",
+     "AO41",
+     "AQ41",
+     "Z53",
+     "AB53",
+     "AC53",
+     "AD53",
+     "AE53",
+     "AF53",
+     "AM53",
+     "AO53",
+     "AQ53",
+     "BL53",
+     "Z55",
+     "AA55",
+     "AB55",
+     "AC55",
+     "AD55",
+     "AM55",
+     "AN55",
+     "AO55",
+     "AP55",
+     "AQ55",
+     "AR55",
+     "AY55",
+     "AZ55",
+     "BA55",
+     "BL55",
+     "BM55",
+     "BN55",
+     "BO55",
+     "BP55",
+     "BQ55",
+     "BR55",
+     "BS55",
+     "Z56",
+     "AA56",
+     "AB56",
+     "AC56",
+     "AN56",
+     "AP56",
+     "AR56",
+     "Z62",
+     "AM62",
+     "AN62",
+     "AO62",
+     "AP62",
+     "AQ62",
+     "AR62",
+     "AS62",
+     "Z75",
+     "AB75",
+     "AM75",
+     "AN75",
+     "AO75",
+     "AP75",
+     "AQ75",
+     "AR75",
+     "AS75",
+     "Z76",
+     "AM76",
+     "AN76",
+     "AO76",
+     "AP76",
+     "AQ76",
+     "AR76",
+     "AS76"
+    ]
+   }
+  }
+ }
+}

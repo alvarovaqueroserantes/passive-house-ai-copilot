@@ -1,0 +1,163 @@
+# Passive House Copilot — Caddy + two oauth2-proxy instances (reverse-proxy mode).
+#
+# Single public host, path-based:
+#   /oauth2/*  -> the web oauth2-proxy (the Google login flow)
+#   /api/*     -> the API oauth2-proxy (validates the shared cookie, injects the
+#                 verified email, proxies to the backend)
+#   *          -> the web oauth2-proxy (redirects to login, or serves the frontend)
+#
+# Both oauth2-proxy instances share the same cookie secret, so one Google login
+# authenticates both the frontend and the API. In REVERSE-PROXY mode with
+# OAUTH2_PROXY_PASS_USER_HEADERS the injected header is X-Forwarded-Email, and
+# that is what PLATFORM_OWNER_HEADER names in infra/docker-compose.prod.yml, which is
+# the authority on the value. X-Auth-Request-Email is the forward_auth name and
+# is NOT what this stack produces — naming it here would send an operator looking
+# for a header that never arrives. Owner scoping comes from the Google-verified
+# identity in that header.
+
+{$HOST} {
+    # The oauth2-proxy login endpoints (start / callback / sign_out).
+    handle /oauth2/* {
+        reverse_proxy oauth2-proxy:4180
+    }
+
+    # THE TWO PROBES, STRAIGHT TO THE BACKEND — the only paths that bypass the
+    # login, and they bypass it because otherwise NOTHING OUTSIDE THE BOX CAN
+    # TELL WHETHER THE PLATFORM IS ALIVE. Measured against the live host before
+    # this block existed:
+    #
+    #     /health      302 -> accounts.google.com      (the liveness probe, behind a login)
+    #     /api/health  302 -> accounts.google.com
+    #     /ready       200  "OK"   <- oauth2-proxy's OWN readiness, 2 bytes, text/plain
+    #     /api/ready   200  "OK"   <- the same; the backend was never reached
+    #
+    # The second pair is the dangerous half. `main.ready()`'s docstring calls it
+    # "the probe to point a load balancer at" and it answers 503 when a BLOCKING
+    # degradation is present — but oauth2-proxy answers `/ready` itself, so the
+    # route returned 200 whether Platform was healthy, degraded, or gone. A health
+    # check that cannot fail is the failure class this repository keeps naming;
+    # this one had it twice, in opposite directions.
+    #
+    # `handle` blocks are mutually exclusive and matched in the order written, so
+    # these must stay ABOVE the `/api/*` block below.
+    handle /api/health {
+        uri strip_prefix /api
+        reverse_proxy backend:8011
+    }
+    handle /api/ready {
+        uri strip_prefix /api
+        reverse_proxy backend:8011
+    }
+
+    # API -> backend, stripping the /api prefix. The timeouts are load-bearing: a
+    # graph compile is measured at 88 s and a call at 195 s, and the answer
+    # streams as NDJSON — a default proxy timeout would cut it.
+    handle /api/* {
+        uri strip_prefix /api
+        # A CEILING ON THE BODY, BECAUSE THE APP'S CEILING COMES TOO LATE.
+        # `main.py` does `content = await file.read()` and only then compares
+        # against the 10 MiB cap in `file_processing.py`, so a 1 GB POST costs
+        # 1 GB of the backend's memory before it is refused. Caddy answers 413
+        # without the bytes ever reaching it. 32MB is ~3x the largest legitimate
+        # body: a 10 MiB direct upload, or one 5 MiB chunk of the resumable
+        # path (500 MB total, but never in one request).
+        request_body {
+            max_size 32MB
+        }
+        reverse_proxy oauth2-proxy-api:4181 {
+            # THE CALLER'S ADDRESS IS CADDY'S TO STATE, NOT THE CALLER'S TO SEND.
+            # `reverse_proxy` APPENDS to `X-Forwarded-For` by default, so a request
+            # arriving with its own `X-Forwarded-For: 9.9.9.9` reached the backend
+            # as `9.9.9.9, <real caller>` — and the backend's rate limiter, which
+            # read the LEFT-most entry, bucketed by a value the caller chose. A
+            # different fake per request is a different bucket per request.
+            #
+            # `header_up` REPLACES it with the socket peer Caddy actually accepted.
+            # Caddy is the edge here — nothing sits in front of it — so that peer
+            # IS the caller, and anything sent under this name is discarded before
+            # it can be counted or logged. `identity.client_ip` now also counts
+            # from the RIGHT, which is safe on its own; this is the other half.
+            header_up X-Forwarded-For {remote_host}
+            flush_interval -1
+            transport http {
+                response_header_timeout 600s
+                read_timeout 600s
+            }
+        }
+    }
+
+    # Everything else -> the frontend, behind the login.
+    handle {
+        reverse_proxy oauth2-proxy:4180
+    }
+}
+
+# ── the DEV target, same box, its own hostname ───────────────────────────────
+#
+# `dev.<ip>.sslip.io` resolves to the same address (verified with nslookup), so
+# this gets its own Let's Encrypt certificate and — the reason it is a hostname
+# and not a path prefix — ITS OWN COOKIE DOMAIN. A dev login is not a production
+# login, and the frontend needs no base-path rewriting.
+#
+# `{$DEV_HOST:dev.invalid}` is a defaulted placeholder, and its default is the
+# SECOND line of defence, not the first. Caddy refuses to start on an empty site
+# address and takes production with it — measured on 2026-09-02, a ~34-minute
+# outage — and this placeholder did NOT prevent it, because `:default` fires only
+# when the variable is absent and `docker-compose.prod.yml` was setting it to the
+# empty string with `${DEV_HOST:-}`. A default that an empty value defeats is not
+# a default.
+#
+# The real guarantee is now in the compose file, whose `:-` fires on unset AND
+# empty, so this placeholder receives a hostname or nothing at all. `dev.invalid`
+# is a reserved TLD that resolves nowhere, so the block is inert when the dev
+# stack is not up. Everything below is a mirror of the
+# production site above and is deliberately not factored into a snippet: the two
+# stacks must be free to diverge, and a shared snippet is how a change meant for
+# dev reaches production.
+{$DEV_HOST:dev.invalid} {
+    handle /oauth2/* {
+        reverse_proxy oauth2-proxy-dev:4180
+    }
+
+    handle /api/health {
+        uri strip_prefix /api
+        reverse_proxy backend-dev:8011
+    }
+    handle /api/ready {
+        uri strip_prefix /api
+        reverse_proxy backend-dev:8011
+    }
+
+    handle /api/* {
+        uri strip_prefix /api
+        # Same ceiling as production — see the note in the block above.
+        request_body {
+            max_size 32MB
+        }
+        reverse_proxy oauth2-proxy-api-dev:4181 {
+            # THE CALLER'S ADDRESS IS CADDY'S TO STATE, NOT THE CALLER'S TO SEND.
+            # `reverse_proxy` APPENDS to `X-Forwarded-For` by default, so a request
+            # arriving with its own `X-Forwarded-For: 9.9.9.9` reached the backend
+            # as `9.9.9.9, <real caller>` — and the backend's rate limiter, which
+            # read the LEFT-most entry, bucketed by a value the caller chose. A
+            # different fake per request is a different bucket per request.
+            #
+            # `header_up` REPLACES it with the socket peer Caddy actually accepted.
+            # Caddy is the edge here — nothing sits in front of it — so that peer
+            # IS the caller, and anything sent under this name is discarded before
+            # it can be counted or logged. `identity.client_ip` now also counts
+            # from the RIGHT, which is safe on its own; this is the other half.
+            header_up X-Forwarded-For {remote_host}
+            flush_interval -1
+            transport http {
+                response_header_timeout 600s
+                read_timeout 600s
+            }
+        }
+    }
+
+    handle {
+        reverse_proxy oauth2-proxy-dev:4180
+    }
+}
+

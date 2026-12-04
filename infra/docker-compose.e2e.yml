@@ -1,0 +1,107 @@
+# Isolated local E2E target.
+#
+# This is deliberately separate from docker-compose.dev.yml: the latter is the
+# shared VPS target and requires Google OAuth plus the production Docker network.
+# A Windows developer must be able to run the browser suite with Docker Desktop
+# alone, without copying credentials into the repository or touching production.
+# The seed service copies only the local SQLite registry, compiled PHPP graph cache
+# and workbook blobs into disposable named volumes; the host state is read-only.
+
+name: phcopilot-e2e
+
+services:
+  seed:
+    image: alpine:3.22
+    volumes:
+      - e2e_data:/target-data
+      - e2e_uploads:/target-uploads
+      - e2e_graph_cache:/target-graph-cache
+      - ../data/arx.sqlite3:/seed/arx.sqlite3:ro
+      - ../ai-svc/data/graph_cache:/seed/graph_cache:ro
+      - ../ai-svc/data/uploads:/seed/uploads:ro
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        mkdir -p /target-graph-cache /target-uploads
+        if [ ! -f /target-data/arx.sqlite3 ]; then
+          cp /seed/arx.sqlite3 /target-data/arx.sqlite3
+        fi
+        if [ -z "$(ls -A /target-graph-cache 2>/dev/null)" ]; then
+          cp -a /seed/graph_cache/. /target-graph-cache/
+        fi
+        if [ -z "$(ls -A /target-uploads 2>/dev/null)" ]; then
+          cp -a /seed/uploads/. /target-uploads/
+        fi
+        # The runtime image runs as uid 10001.  A root-owned SQLite copy makes
+        # read-only smoke checks look healthy but breaks conversation/knowledge
+        # cleanup as soon as the browser opens the app.
+        chown -R 10001:10001 /target-data /target-uploads /target-graph-cache
+
+  backend:
+    build:
+      context: ..
+      dockerfile: infra/ai-svc.Dockerfile
+      target: gate
+    image: platform-api:e2e
+    # The full browser suite exercises the real reasoning/search lanes.  Load
+    # developer-only provider credentials when present, without ever copying the
+    # file into an image; the stack still boots for health-only checks when it is
+    # absent.
+    env_file:
+      - path: ../ai-svc/.env
+        required: false
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8011:8011"
+    environment:
+      PLATFORM_IGNORE_DOTENV: "1"
+      PLATFORM_OWNER_REQUIRED: "false"
+      PLATFORM_OWNER_HEADER_REQUIRES_LOOPBACK: "0"
+      PLATFORM_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      PLATFORM_ALLOWED_ORIGINS: "http://localhost:3001,http://127.0.0.1:3001"
+      PLATFORM_DB_PATH: /srv/data/arx.sqlite3
+      PLATFORM_BACKUP_AUTO: "0"
+      PLATFORM_RAG_RERANK: "0"
+      # A developer .env may contain a host-specific Windows soffice path; the
+      # container must always use the binary installed by ai-svc.Dockerfile.
+      PLATFORM_PHPP_SOFFICE_BIN: /usr/bin/soffice
+      PLATFORM_PHPP_MAX_SESSIONS: "1"
+      PLATFORM_RECALC_MAX_CONCURRENCY: "2"
+      PLATFORM_BRAIN_SWEEP_MAX_VARIANTS: "3"
+    volumes:
+      - e2e_data:/srv/data
+      - e2e_uploads:/srv/ai-svc/data/uploads
+      - e2e_graph_cache:/srv/ai-svc/data/graph_cache
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8011/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 6
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+    image: platform-web:e2e
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      PLATFORM_API_BASE: http://127.0.0.1:8011
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3001/"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+volumes:
+  e2e_data:
+  e2e_uploads:
+  e2e_graph_cache:

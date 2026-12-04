@@ -1,0 +1,11 @@
+{
+    "schema_version": 2,
+    "commit": "9c839e31c59a8b8dae65171f5935f8d55c27c0a1",
+    "indexed_at": "2026-09-25T11:58:09Z",
+    "project": "phcopilot",
+    "nodes": 18436,
+    "edges": 105029,
+    "original_size": 235864064,
+    "compressed_size": 11389215,
+    "compression_level": 9
+}

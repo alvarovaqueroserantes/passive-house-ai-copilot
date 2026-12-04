@@ -1,0 +1,366 @@
+name: Passive House Copilot CI
+
+# The rebuild lived on its own branch and the old trigger list did not include it,
+# so every commit of the rebuild shipped without CI ever running. Branch filters are
+# a silent failure mode: a green checkmark that was never asked a question.
+#
+# CI runs independently on dev pushes and PRs. A main push invokes this same
+# workflow as a prerequisite of deploy.yml, so no image is published before
+# the pushed production SHA has passed these jobs. Main does not need another
+# standalone CI push run in addition to that invocation.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  # Reusable calls see the caller's github.workflow. Keep this namespace
+  # distinct from deploy-main, or CI could cancel its own calling deploy run.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The gitleaks secret scan reads the PR's commits (GET /pulls/N/commits), which
+# needs `pull-requests: read` on top of `contents: read`. Without it the job dies
+# with "Resource not accessible by integration" (403) on every pull_request run.
+permissions:
+  contents: read
+  pull-requests: read
+
+# WHY CI WAS DEAD FOR 17 DAYS, and why no edit to this file fixed it. Last green
+# run 2026-08-07T09:37Z; every run from 11:29Z that same day failed in ~2 s with
+# `steps: []`, `runner_id: 0` — a scheduler-side refusal before any runner is
+# assigned. GitHub's annotation said it plainly: "The job was not started because
+# recent account payments have failed or your spending limit needs to be
+# increased." Account-wide, not repository-wide — the retired workflow failed the
+# same way — and unfixable from inside the repository. The account carried five
+# budgets at $0 with "stop usage", and raising them required a payment method.
+#
+# RESOLVED 2026-08-24 by moving the repository, not by paying. It was mirrored to
+# `alvarovaqueroserantes/phcopilot` — a separate company account with its own untouched 2,000
+# min/month allowance — and CI ran on the first push. Worth keeping because the
+# lesson generalises: an Actions failure with no runner and no steps is a billing
+# fact about the ACCOUNT, and no amount of editing this file will move it.
+
+jobs:
+  backend:
+    name: Backend — fast suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ai-svc
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            ai-svc/requirements.lock.txt
+            ai-svc/requirements-test-impact.txt
+
+      # From the file, never a hand-typed list. The old job installed nine packages
+      # by name and omitted openpyxl and python-calamine — the two libraries the
+      # formula graph is actually built from — so it tested an import surface the
+      # platform does not have.
+      # The LOCK, not the floors. `requirements.txt` carries minimums, so two CI
+      # runs a week apart resolve different versions of the encoder and the
+      # reranker — and the retrieval numbers in data/knowledge/retrieval_env.json
+      # describe exactly one of them. A gate that tests a different environment
+      # from the one that ships is not testing what ships.
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.lock.txt
+          # Test-impact analysis is a CI/developer tool, not a runtime dependency.
+          .venv/bin/pip install -r requirements-test-impact.txt
+
+      # The environment must be reconstructible from the repo. It was not: the venv
+      # was lost and could not be rebuilt, because requirements.txt did not name what
+      # the code imports. This step fails loudly if that drifts again.
+      # `file_processing` and the two bare imports below are here because this step
+      # would NOT have caught the thing it exists to catch. Compiling the lock from
+      # `requirements.txt` (P6.3) dropped the PDF library and `pytest-xdist`, and
+      # neither is imported at module level by any name on the old line: the PDF
+      # library is imported inside a function, behind `except ImportError`, so a
+      # missing one degrades a shipped feature in silence, and `-n 4` is a
+      # command-line flag nothing imports at all.
+      #
+      # The PDF library is `pypdfium2` since X7.4 (2026-09-11), not `pymupdf`.
+      # This line said `import fitz` and was the LAST place in the repository
+      # still naming it — it is what caught the swap being incomplete, which is
+      # the step working as designed. pymupdf is still required by
+      # `data/rag/requirements-ingest.txt`, which this job does not install:
+      # the criteria-table ingest needs its `find_tables()`, runs offline, and
+      # ships to nobody. Do not add it back here.
+      - name: Every import the app needs is declared
+        run: |
+          .venv/bin/python -c "from app import brain, toolkit, main, rag, phpp_bridge, file_processing"
+          .venv/bin/python -c "import pypdfium2"     # PDF preview, page count, metadata PII scan
+          .venv/bin/python -c "import xdist"         # pytest-xdist — the full gate's -n 4
+
+      # Documentation references are a contract, and the ordinary way to check one does
+      # not work here. Production code cites documents in PROSE — "Test 6 (2026-08-21)"
+      # — not by path: grepping a basename returns 0 hits while grepping the label it is
+      # cited by returns a dozen, so a link checker calls a file an orphan while code
+      # comments still depend on it. It also catches citations BY LINE NUMBER, which break
+      # when a cited file is EDITED and not only when it is moved — silently, with every
+      # test green. And it checks a claim rather than a link: every live document that says
+      # what PLATFORM_OWNER_HEADER equals must name the header the running deployment sets.
+      #
+      # Runs in ~1 s. It cost 3m49s on its first run here: 99.5% of that was one regex
+      # with a greedy class in front of a rare required literal, which is quadratic over
+      # a 35.9 M-character corpus. Adversarial review then found it could report OK while
+      # a real breakage existed — four ways, all reproduced — so it now resolves citations
+      # BY PATH rather than by first-wins basename, parses whole ranges instead of their
+      # first number, reads the "file.md:N" form, and REFUSES to pass when `git ls-files`
+      # fails rather than reporting 0 references and exiting 0.
+      - name: Documentation references resolve
+        run: .venv/bin/python scripts/check_doc_references.py
+
+      # The database contains only test-to-Python-line relationships; it is keyed
+      # to the locked environment and restored from the base/dev cache. The
+      # selector runs tests only for safe application-module changes. A cache
+      # miss, uncertain diff, test/config/data/dependency change runs the whole
+      # fast suite and refreshes the map. Licensed-workbook tests remain in the
+      # separate canonical full gate documented in docs/development.md.
+      - name: Restore test-impact map
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ai-svc/.testmondata*
+            ai-svc/.testmon-baseline.json
+          key: testmon-${{ runner.os }}-py311-${{ hashFiles('ai-svc/requirements.lock.txt', 'ai-svc/requirements-test-impact.txt') }}-dev-${{ github.sha }}
+          restore-keys: |
+            testmon-${{ runner.os }}-py311-${{ hashFiles('ai-svc/requirements.lock.txt', 'ai-svc/requirements-test-impact.txt') }}-dev-
+
+      - name: Test the impact-selection safety policy
+        run: .venv/bin/python scripts/test_impact.py --self-test
+
+      - name: Tests (impact-selected; conservative full fallback)
+        id: backend_tests
+        run: .venv/bin/python scripts/test_impact.py ci
+        env:
+          DEEPSEEK_API_KEY: change-me
+          PLATFORM_RAG_HYBRID: "0"
+          PLATFORM_EVAL_LIVE: "0"
+          PLATFORM_JEV_LIVE: "0"
+          PLATFORM_TEST_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+      - name: Upload backend test failure report
+        if: failure() && steps.backend_tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-fast-suite-report-${{ github.run_id }}
+          path: ai-svc/phpp-graph/build/gate-reports/fast-suite.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Cache writes are restricted to trusted dev pushes. PR jobs can restore a
+      # base map but cannot replace the shared baseline with data from a branch.
+      - name: Save refreshed test-impact map
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev' && hashFiles('ai-svc/.testmondata') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ai-svc/.testmondata*
+            ai-svc/.testmon-baseline.json
+          key: testmon-${{ runner.os }}-py311-${{ hashFiles('ai-svc/requirements.lock.txt', 'ai-svc/requirements-test-impact.txt') }}-dev-${{ github.sha }}
+
+  frontend:
+    name: Frontend — types, build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+
+      # ESLint 9, flat config. Added with the linter itself (F5.10), which the
+      # code had been written expecting: four `eslint-disable
+      # react-hooks/exhaustive-deps` comments were suppressing rules for a
+      # linter that did not run, and a disable comment for a rule nobody
+      # enforces claims a hazard was considered when nothing checked. Its first
+      # run found eighteen dead imports and bindings. Warnings do not fail it —
+      # see the reasoning per rule in `web/eslint.config.mjs`.
+      - run: npx eslint .
+      - run: npx next build
+
+      # Until 2026-08-29 the frontend gate was types + build, and both were green
+      # while `Conversation.tsx` told a screen reader that the platform's own
+      # verified citations were "Unverified citation" for the whole answering
+      # phase. Nothing caught it because nothing could: Playwright needs BOTH
+      # servers and a compiled workbook, so it cannot run here, and it was the
+      # only frontend test that existed — `grep -rn -i "unverified|citation|chip"
+      # web/tests/*.ts` returned zero hits. A type checker and a bundler do not
+      # read behaviour.
+      #
+      # 84 tests over the four modules R3/W1 made importable (narrate.ts,
+      # citation-parse.tsx, replay.ts, turn-model.ts) at 100% of statements,
+      # branches (101/101), functions and lines. It runs in ~2.5 s and needs no
+      # server, which is exactly why it belongs on a hosted runner and the
+      # Playwright suite does not.
+      #
+      # NOT `continue-on-error`, and deliberately so — this repository has
+      # shipped a job carrying that flag which reported success while failing.
+      # Proven able to fail, by measurement rather than by reading: one assertion
+      # in replay.test.ts inverted locally, THIS command exited 1 with
+      # `Tests 1 failed | 83 passed (84)`; restored, it exits 0.
+      - run: npx vitest run
+
+  image:
+    name: Backend image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Deploy notification contracts
+        run: node --test infra/tests/notify-deploy-failure.test.cjs
+      - uses: docker/setup-buildx-action@v3
+
+      # BUILT, NEVER PUSHED. The Dockerfile's own header lists five defects that
+      # were only ever found by running the image — `data/load_bodye_extract.py`
+      # missing, so `uvicorn app.main:app` crash-looped while the build stayed
+      # green — and none of them is a thing a type checker or a test suite can
+      # see. `push: false` keeps this a check and not a release: the deploy
+      # workflow is the only thing that publishes.
+      #
+      # Smoke the exact `base` target that production publishes. Building only
+      # `gate` (`FROM base`) compiles the base layers but never proves that the
+      # base image itself starts with an old data volume. Build `gate` as well:
+      # it is the target `infra/gate.compose.yml` runs, and a broken test layer
+      # should be caught here rather than deep into the local gate.
+      #
+      # Registry cache, so the ~1.2 GB model-warming layer is downloaded once
+      # rather than per run. `warm_models` sits ABOVE `COPY ai-svc/` as of P6.4
+      # precisely so that layer survives an ordinary source change.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: infra/ai-svc.Dockerfile
+          target: base
+          push: false
+          load: true
+          tags: platform-image-smoke:ci
+          cache-from: type=gha
+
+      - name: Application imports despite an old data volume
+        run: |
+          docker run --rm --network none --entrypoint python \
+            --tmpfs /srv/data:uid=10001,gid=10001,mode=0755 \
+            -e PLATFORM_IMAGE_SMOKE=1 \
+            platform-image-smoke:ci /usr/local/bin/platform-image-startup.py
+
+      - name: Gate image builds
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: infra/ai-svc.Dockerfile
+          target: gate
+          push: false
+          load: true
+          tags: platform-gate-smoke:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Gate image startup smoke
+        run: |
+          docker run --rm --network none --entrypoint python \
+            --tmpfs /srv/data:uid=10001,gid=10001,mode=0755 \
+            -e PLATFORM_IMAGE_SMOKE=1 \
+            platform-gate-smoke:ci /usr/local/bin/platform-image-startup.py
+
+  audit:
+    name: Dependency advisories (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # NON-BLOCKING, and stated rather than implied. A CVE in a transitive pin is
+    # a thing to read on a Tuesday, not a thing that stops a frontend typo fix
+    # from merging — and a gate that goes red for something the team cannot fix
+    # this week is a gate people learn to ignore. `continue-on-error` here is a
+    # DELIBERATE report; every other job in this file refuses it, for the reason
+    # the frontend job records.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      # Measured on 2026-09-09, before this job existed: exactly one finding,
+      # httpx2 2.11.0 / CVE-2026-84382, fixed by a floor in requirements.txt and
+      # a `--no-upgrade` recompile. The count is the baseline; a second finding
+      # is a thing somebody has to decide about.
+      - run: pipx run pip-audit -r ai-svc/requirements.lock.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm audit --audit-level=high
+        working-directory: web
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # gitleaks-action needs a licence key for ORGANISATION accounts; under the
+      # personal account it needed none, so the transfer into `alvarovaqueroserantes` turned
+      # this job permanently red: "[alvarovaqueroserantes] is an organization. License key is
+      # required." The scanner itself is MIT and free — only the Action wrapper
+      # is licensed — so run the binary and keep the gate exactly as strict.
+      # (Alternative, if you prefer the Action back: a free key from gitleaks.io
+      # stored as the organisation secret GITLEAKS_LICENSE.)
+      - name: gitleaks
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          set -euo pipefail
+          # Retry: a single HTTP 500 from the release CDN once failed this
+          # gate outright (2026-09-09). A security check must not go red —
+          # or, worse, be tempted into going green — on a flaky download.
+          # The checksum is pinned so a retry cannot fetch something else.
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL --retry 5 --retry-all-errors --retry-delay 3 --max-time 180 \
+            -o "$tarball" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  ${tarball}" | sha256sum --check --status
+          tar -xzf "$tarball" gitleaks
+          ./gitleaks git . --redact --no-banner \
+            --report-format json --report-path gitleaks-report.json
+      # A gate that says only "leaks found: 3" cannot be acted on. Print what
+      # was hit — rule, file, commit, date — with the secret itself redacted.
+      - name: What the scan found
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("gitleaks-report.json")
+          if not p.exists():
+              raise SystemExit("no report written — the scan failed before finishing")
+          for f in json.loads(p.read_text() or "[]"):
+              print(f"{f.get('RuleID')}  {f.get('File')}:{f.get('StartLine')}"
+                    f"  commit {(f.get('Commit') or '')[:8]}  {f.get('Date')}"
+                    f"  author {f.get('Author')}")
+              print(f"    fingerprint: {f.get('Fingerprint')}")
+          PY

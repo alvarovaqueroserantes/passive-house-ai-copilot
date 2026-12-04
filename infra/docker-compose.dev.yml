@@ -1,0 +1,166 @@
+# Passive House Copilot — the DEV target, sharing the production box.
+#
+# WHY THIS EXISTS. `npx playwright test` drives a real browser against a live
+# server, so it uploads a real workbook and asks real questions — and until now
+# there was only ONE instance, which means the smoke suite has been writing into
+# the production database (measured: one pass left 6 conversations and 1 upload
+# behind). The same absence blocks every live measurement the platform still
+# owes: a first Ralph round, an A/B on prompt-section placement, a real
+# per-round timing. A second target makes all of it possible.
+#
+# WHY ON THE SAME BOX, AND WHAT PAYS FOR IT. A second VPS is 6.66 EUR/month and
+# is the clean answer. This is the cheap one, and it is only safe because of two
+# decisions below — the reranker and the memory limit. Read both before changing
+# anything here.
+#
+#   docker compose -f infra/docker-compose.dev.yml --env-file infra/.env.dev up -d
+#
+# Its own hostname, not a path prefix: `dev.<ip>.sslip.io` resolves to the same
+# address (verified), so the dev stack gets its own certificate and — the point —
+# its own cookie domain. A dev login is not a production login.
+
+services:
+  # No Caddy here. The production Caddy owns 80/443 and gains one site block for
+  # this host; two containers cannot both bind those ports, and a second reverse
+  # proxy in front of the first would be one more hop to reason about.
+
+  oauth2-proxy-dev:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+    restart: unless-stopped
+    environment:
+      OAUTH2_PROXY_PROVIDER: google
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      OAUTH2_PROXY_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      # ITS OWN SECRET, not production's. Sharing it would make one Google login
+      # issue a cookie valid on both stacks, which is the whole thing this
+      # separation exists to prevent.
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_COOKIE_SECRET_DEV}
+      # No default, for the reason in docker-compose.prod.yml: `*` let every
+      # Google account log in, and with no value oauth2-proxy v7.15.4 exits 1
+      # (measured 2026-09-14). `:?` stops compose before anything is pulled or
+      # recreated.
+      OAUTH2_PROXY_EMAIL_DOMAINS: ${OAUTH2_EMAIL_DOMAINS:?set OAUTH2_EMAIL_DOMAINS in infra/.env.dev to the Google Workspace domain allowed to log in, e.g. example.com — * admits every Google account}
+      OAUTH2_PROXY_UPSTREAMS: "http://frontend-dev:3001"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      OAUTH2_PROXY_REDIRECT_URL: https://${DEV_HOST}/oauth2/callback
+
+  oauth2-proxy-api-dev:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+    restart: unless-stopped
+    environment:
+      OAUTH2_PROXY_PROVIDER: google
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4181
+      OAUTH2_PROXY_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      OAUTH2_PROXY_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_COOKIE_SECRET_DEV}
+      OAUTH2_PROXY_EMAIL_DOMAINS: ${OAUTH2_EMAIL_DOMAINS:?set OAUTH2_EMAIL_DOMAINS in infra/.env.dev to the Google Workspace domain allowed to log in, e.g. example.com — * admits every Google account}
+      OAUTH2_PROXY_UPSTREAMS: "http://backend-dev:8011"
+      OAUTH2_PROXY_PASS_USER_HEADERS: "true"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      OAUTH2_PROXY_UPSTREAM_TIMEOUT: 600s
+      OAUTH2_PROXY_REDIRECT_URL: https://${DEV_HOST}/oauth2/callback
+
+  backend-dev:
+    image: ${BACKEND_IMAGE_DEV:-ghcr.io/alvarovaqueroserantes/phcopilot/platform-api:dev}
+    restart: unless-stopped
+
+    # ── THE LIMIT IS THE WHOLE SAFETY ARGUMENT ────────────────────────────────
+    # Without it, two stacks compiling at once let the kernel choose the victim,
+    # and the kernel does not know which one serves customers. With it, dev is
+    # the one that dies. Measured figures this is derived from (CLAUDE.md,
+    # docs/deployment.md): the box has 7.8 GiB; production sits at ~4.0 GiB
+    # with one session open and peaks ~3.9 GiB for a single session (RAG 1.8 +
+    # graph 1.0 + soffice 1.1); a backend WITHOUT the reranker has a 504 MB
+    # baseline, and one compiled session adds ~1.65 GB.
+    #
+    #     production, peak, one session ....... ~4.0 GiB
+    #     dev, at rest ........................  ~0.5 GiB
+    #     dev, one compiled session ...........  ~2.2 GiB
+    #     -------------------------------------------------
+    #     worst case, both busy ...............  ~6.2 of 7.8
+    #
+    # 2.5 GiB leaves dev room for exactly one session and stops it there. If a
+    # dev run needs more than that, it is telling you something true about the
+    # box, and the answer is the second VPS — not a bigger number here.
+    mem_limit: 2560m
+    memswap_limit: 2560m
+
+    environment:
+      PLATFORM_OWNER_HEADER: X-Forwarded-Email
+      PLATFORM_ADMIN_OWNERS: ${PLATFORM_ADMIN_OWNERS:-}
+      PLATFORM_OWNER_REQUIRED: "true"
+      PLATFORM_OWNER_HEADER_REQUIRES_LOOPBACK: "0"
+      PLATFORM_ALLOWED_HOSTS: ${DEV_HOST}
+      PLATFORM_ALLOWED_ORIGINS: https://${DEV_HOST}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      # System One stays in shadow and is disabled unless explicitly enabled.
+      # Compose env files are interpolation inputs; the backend needs each value mapped.
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      PLATFORM_JEV_ENABLED: ${PLATFORM_JEV_ENABLED:-0}
+      PLATFORM_JEV_MODEL: ${PLATFORM_JEV_MODEL:-jev-1.13.0}
+      PLATFORM_JEV_TIMEOUT_S: ${PLATFORM_JEV_TIMEOUT_S:-5.0}
+      PLATFORM_JEV_SHADOW_SAMPLE: ${PLATFORM_JEV_SHADOW_SAMPLE:-1.0}
+      # Wave-1 cognitive activation (dev-on; code default stays False so prod is
+      # deliberate). PLATFORM_JEV_ROUTING lets JEV pick the turn.route lane, but only
+      # once JEV is enabled (PLATFORM_JEV_ENABLED, opt-in above so dev turns are not
+      # charged by default) AND a turn.route promotion is active — inert otherwise,
+      # rule always the fallback. Prod stays off until real-traffic validation.
+      PLATFORM_JEV_ROUTING: ${PLATFORM_JEV_ROUTING:-1}
+      # Semantic graph = invariant-safe retrieval aid (never answer prose). Dev-on.
+      PLATFORM_SEMANTIC_GRAPH_ENABLED: ${PLATFORM_SEMANTIC_GRAPH_ENABLED:-1}
+      PLATFORM_WEB_SEARCH_PROVIDER: ${PLATFORM_WEB_SEARCH_PROVIDER:-brave}
+      PLATFORM_WEB_SEARCH_API_KEY_ENV: ${PLATFORM_WEB_SEARCH_API_KEY_ENV:-BRAVE_SEARCH_API_KEY}
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      PLATFORM_PHPP_MAX_SESSIONS: "1"
+      PLATFORM_RECALC_MAX_CONCURRENCY: "2"
+      PLATFORM_BRAIN_SWEEP_MAX_VARIANTS: "3"
+
+      # ── THE RERANKER IS OFF, AND IT IS A REAL COST ──────────────────────────
+      # It is 1.04 GB — 79% of the server's memory baseline — and turning it off
+      # is what makes a second stack fit at all. The 2026-08-24 same-corpus
+      # comparison before MaxP measured recall@6 0.79 -> 0.69 and MRR
+      # 0.652 -> 0.523 over 109 gold questions, with ENERPHIT_CLIMATE halving
+      # (0.75 -> 0.50). The later MaxP-on reranked baseline is 0.81/0.645;
+      # it was not a same-day comparison with the reranker-off arm.
+      #
+      # That is acceptable HERE and nowhere else. This target exists to exercise
+      # the loop, the tools, the UI and the deploy path — not to judge retrieval
+      # quality. **Never read a recall number off this stack**, and never copy
+      # this line into a production compose. `data/rag/eval.py` measures against
+      # the manifest in `data/knowledge/retrieval_env.json`, and that manifest
+      # says the reranker is on.
+      PLATFORM_RAG_RERANK: "0"
+
+      # Qdrant is single-writer: with production's backend holding the index, a
+      # second process sees `store_available: false`. This copies the read-only
+      # 54 MB store to a per-process temp dir (measured at 0.0 s) instead, and
+      # reaps stale copies by owner pid and age.
+      PLATFORM_RAG_VECTORS_PRIVATE_COPY: "1"
+
+    volumes:
+      # ITS OWN volumes. Sharing production's would defeat the purpose in the
+      # worst possible way: the smoke suite would still be writing into the real
+      # database, only now with a second writer on a single-writer file.
+      - dev_data:/srv/data
+      - dev_uploads:/srv/ai-svc/data
+      - ../testdata/phpp:/srv/testdata/phpp:ro
+
+  frontend-dev:
+    image: ${FRONTEND_IMAGE_DEV:-ghcr.io/alvarovaqueroserantes/phcopilot/platform-web:dev}
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      PLATFORM_API_BASE: https://${DEV_HOST}/api
+
+networks:
+  default:
+    # Joins production's network so the single Caddy can reach these upstreams
+    # by name. The external name is the prod project's default network; set
+    # COMPOSE_PROJECT_NAME=phcopilot there, or change this to match `docker network ls`.
+    name: ${PROD_NETWORK:-platform-phpp_default}
+    external: true
+
+volumes:
+  dev_data:
+  dev_uploads:

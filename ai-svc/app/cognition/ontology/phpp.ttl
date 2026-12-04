@@ -1,0 +1,411 @@
+@prefix phpp: <https://example.com/ontology/phpp/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<https://example.com/ontology/phpp/> a owl:Ontology ; owl:versionInfo "1.0.0" ; rdfs:label "Passive House Copilot Semantic Vocabulary"@en ; rdfs:comment "Curated PHPP concepts and non-causal retrieval associations. Vocabulary navigation does not mint factual evidence."@en .
+
+phpp:Concept a owl:Class ; rdfs:label "PHPP concept"@en .
+phpp:ConceptType a owl:Class .
+phpp:UnitFamily a owl:Class .
+phpp:RetrievalAssociation a owl:Class ; rdfs:label "Curated retrieval association"@en .
+phpp:WorkbookBinding a owl:Class ; rdfs:subClassOf prov:Entity .
+phpp:ProjectContextRecord a owl:Class ; rdfs:subClassOf prov:Entity .
+phpp:SemanticGraphSnapshot a owl:Class ; rdfs:subClassOf prov:Bundle .
+phpp:KPI a phpp:ConceptType ; rdfs:label "Key performance indicator"@en .
+phpp:Assembly a phpp:ConceptType ; rdfs:label "Building assembly"@en .
+phpp:System a phpp:ConceptType ; rdfs:label "Building system"@en .
+phpp:Property a phpp:ConceptType ; rdfs:label "Building property"@en .
+phpp:Criterion a phpp:ConceptType ; rdfs:label "Standard criterion"@en .
+phpp:canonicalName a owl:DatatypeProperty ; rdfs:domain phpp:Concept ; rdfs:range rdf:langString .
+phpp:conceptType a owl:ObjectProperty ; rdfs:domain phpp:Concept ; rdfs:range phpp:ConceptType .
+phpp:unitFamily a owl:ObjectProperty ; rdfs:domain phpp:Concept ; rdfs:range phpp:UnitFamily .
+phpp:lexiconKey a owl:DatatypeProperty ; rdfs:domain phpp:Concept ; rdfs:range xsd:string .
+phpp:workbookAlias a owl:DatatypeProperty ; rdfs:domain phpp:Concept ; rdfs:range rdf:langString ; rdfs:comment "English/German PHPP workbook vocabulary only; user-language expressions belong in userTerm."@en .
+phpp:corpusTerm a owl:DatatypeProperty ; rdfs:domain phpp:Concept ; rdfs:range rdf:langString .
+phpp:userTerm a owl:DatatypeProperty ; rdfs:domain phpp:Concept ; rdfs:range rdf:langString ; rdfs:comment "User phrasing, kept separate from PHPP workbook vocabulary."@en .
+phpp:namedRange a owl:DatatypeProperty ; rdfs:domain phpp:Concept ; rdfs:range xsd:string .
+phpp:note a owl:DatatypeProperty ; rdfs:domain phpp:Concept ; rdfs:range xsd:string .
+phpp:displayUnit a owl:DatatypeProperty ; rdfs:range xsd:string .
+phpp:hasAssociation a owl:ObjectProperty ; rdfs:domain phpp:Concept ; rdfs:range phpp:RetrievalAssociation .
+phpp:sourceConcept a owl:ObjectProperty ; rdfs:domain phpp:RetrievalAssociation ; rdfs:range phpp:Concept .
+phpp:targetConcept a owl:ObjectProperty ; rdfs:domain phpp:RetrievalAssociation ; rdfs:range phpp:Concept .
+phpp:ordinal a owl:DatatypeProperty ; rdfs:domain phpp:RetrievalAssociation ; rdfs:range xsd:integer .
+phpp:meaning a owl:DatatypeProperty ; rdfs:domain phpp:RetrievalAssociation ; rdfs:range rdf:langString .
+phpp:boundConcept a owl:ObjectProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range phpp:Concept .
+phpp:coordinate a owl:DatatypeProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range xsd:string .
+phpp:workbookSha a owl:DatatypeProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range xsd:string .
+phpp:bindingNamedRange a owl:DatatypeProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range xsd:string .
+phpp:bindingMethod a owl:DatatypeProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range xsd:string .
+phpp:bindingRole a owl:DatatypeProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range xsd:string .
+phpp:confidence a owl:DatatypeProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range xsd:decimal .
+phpp:reviewedBy a owl:DatatypeProperty ; rdfs:domain phpp:WorkbookBinding ; rdfs:range xsd:string .
+phpp:graphHash a owl:DatatypeProperty ; rdfs:range xsd:string .
+phpp:projectIdentifier a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:string .
+phpp:recordValue a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:string .
+phpp:recordPredicate a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:string .
+phpp:authorIdentifier a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:string .
+phpp:sourceFact a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:string .
+phpp:sourceEpisode a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:string .
+phpp:validFrom a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:dateTime .
+phpp:validTo a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:dateTime .
+phpp:recordedAt a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:dateTime .
+phpp:approvalState a owl:DatatypeProperty ; rdfs:domain phpp:ProjectContextRecord ; rdfs:range xsd:string .
+
+phpp:unit_energy_per_area_year a phpp:UnitFamily ; rdfs:label "energy per area per year"@en ; phpp:displayUnit "kWh/(m²·a)" .
+phpp:unit_power_per_area a phpp:UnitFamily ; rdfs:label "power per area"@en ; phpp:displayUnit "W/m²" .
+phpp:unit_transmittance a phpp:UnitFamily ; rdfs:label "thermal transmittance"@en ; phpp:displayUnit "W/(m²·K)" .
+phpp:unit_conductivity a phpp:UnitFamily ; rdfs:label "thermal conductivity"@en ; phpp:displayUnit "W/(m·K)" .
+phpp:unit_linear_transmittance a phpp:UnitFamily ; rdfs:label "linear thermal transmittance"@en ; phpp:displayUnit "W/(m·K)" .
+phpp:unit_air_changes a phpp:UnitFamily ; rdfs:label "air changes"@en ; phpp:displayUnit "1/h" .
+phpp:unit_temperature a phpp:UnitFamily ; rdfs:label "temperature"@en ; phpp:displayUnit "K or °C" .
+phpp:unit_area a phpp:UnitFamily ; rdfs:label "area"@en ; phpp:displayUnit "m²" .
+phpp:unit_length a phpp:UnitFamily ; rdfs:label "length"@en ; phpp:displayUnit "m" .
+phpp:unit_fraction a phpp:UnitFamily ; rdfs:label "fraction"@en ; phpp:displayUnit "dimensionless" .
+phpp:unit_none a phpp:UnitFamily ; rdfs:label "unitless"@en ; phpp:displayUnit "unitless" .
+
+phpp:heating_demand a phpp:Concept ;
+    phpp:canonicalName "Heating demand"@en ;
+    phpp:conceptType phpp:KPI ;
+    phpp:unitFamily phpp:unit_energy_per_area_year ;
+    phpp:lexiconKey "heating" ;
+    phpp:workbookAlias "heating"@en ;
+    phpp:workbookAlias "heat"@en ;
+    phpp:workbookAlias "heizung"@de ;
+    phpp:workbookAlias "heizwaerme"@de ;
+    phpp:workbookAlias "heizlast"@de ;
+    phpp:workbookAlias "heater"@en ;
+    phpp:workbookAlias "demand"@en ;
+    phpp:workbookAlias "warmth"@en ;
+    phpp:corpusTerm "heating demand"@en ;
+    phpp:corpusTerm "annual heating demand"@en ;
+    phpp:corpusTerm "Heizwärmebedarf"@de ;
+    phpp:userTerm "demanda de calefaccion"@es ;
+    phpp:userTerm "demanda de calefacción"@es ;
+    phpp:namedRange "Output_Heizwaerme_Monatsverfahren" ;
+    phpp:hasAssociation phpp:assoc_heating_demand_1 ;
+    phpp:hasAssociation phpp:assoc_heating_demand_2 ;
+    phpp:hasAssociation phpp:assoc_heating_demand_3 ;
+    phpp:hasAssociation phpp:assoc_heating_demand_4 ;
+    phpp:note "The platform's headline number. Its limit is a DIFFERENT concept on purpose — see `heating_demand_limit`." .
+phpp:heating_demand_limit a phpp:Concept ;
+    phpp:canonicalName "Heating demand criterion"@en ;
+    phpp:conceptType phpp:Criterion ;
+    phpp:unitFamily phpp:unit_energy_per_area_year ;
+    phpp:corpusTerm "heating demand criterion"@en ;
+    phpp:corpusTerm "15 kWh"@en ;
+    phpp:corpusTerm "Passive House criteria"@en ;
+    phpp:userTerm "criterio de calefaccion"@es ;
+    phpp:userTerm "limite de calefaccion"@es ;
+    phpp:hasAssociation phpp:assoc_heating_demand_limit_1 ;
+    phpp:note "Separate from the value it constrains, and this is the most important row in the table. A single `heating_demand` concept resolving to both a workbook cell and a criterion would let a file answer a question about the standard. The workbook states a criterion in its own cells and the platform may read it — but the SOURCE of the criterion is the corpus, so this concept has corpus terms and no lexicon key." .
+phpp:heating_load a phpp:Concept ;
+    phpp:canonicalName "Heating load"@en ;
+    phpp:conceptType phpp:KPI ;
+    phpp:unitFamily phpp:unit_power_per_area ;
+    phpp:lexiconKey "heating" ;
+    phpp:workbookAlias "heating"@en ;
+    phpp:workbookAlias "heat"@en ;
+    phpp:workbookAlias "heizung"@de ;
+    phpp:workbookAlias "heizwaerme"@de ;
+    phpp:workbookAlias "heizlast"@de ;
+    phpp:workbookAlias "heater"@en ;
+    phpp:workbookAlias "demand"@en ;
+    phpp:workbookAlias "warmth"@en ;
+    phpp:corpusTerm "heating load"@en ;
+    phpp:corpusTerm "peak load"@en ;
+    phpp:corpusTerm "Heizlast"@de ;
+    phpp:userTerm "carga de calefaccion"@es ;
+    phpp:userTerm "carga térmica"@es ;
+    phpp:hasAssociation phpp:assoc_heating_load_1 .
+phpp:airtightness a phpp:Concept ;
+    phpp:canonicalName "Airtightness (n50)"@en ;
+    phpp:conceptType phpp:KPI ;
+    phpp:unitFamily phpp:unit_air_changes ;
+    phpp:lexiconKey "airtightness" ;
+    phpp:workbookAlias "airtightness"@en ;
+    phpp:workbookAlias "airtight"@en ;
+    phpp:workbookAlias "luftdichtheit"@de ;
+    phpp:workbookAlias "luftdicht"@de ;
+    phpp:workbookAlias "n50"@en ;
+    phpp:workbookAlias "blower"@en ;
+    phpp:workbookAlias "door"@en ;
+    phpp:workbookAlias "infiltration"@en ;
+    phpp:workbookAlias "leakage"@en ;
+    phpp:corpusTerm "airtightness"@en ;
+    phpp:corpusTerm "n50"@en ;
+    phpp:corpusTerm "blower door"@en ;
+    phpp:corpusTerm "Luftdichtheit"@de ;
+    phpp:userTerm "hermeticidad"@es ;
+    phpp:userTerm "estanqueidad al aire"@es ;
+    phpp:hasAssociation phpp:assoc_airtightness_1 ;
+    phpp:hasAssociation phpp:assoc_airtightness_2 .
+phpp:overheating a phpp:Concept ;
+    phpp:canonicalName "Overheating frequency"@en ;
+    phpp:conceptType phpp:KPI ;
+    phpp:unitFamily phpp:unit_fraction ;
+    phpp:corpusTerm "overheating"@en ;
+    phpp:corpusTerm "summer comfort"@en ;
+    phpp:corpusTerm "Übertemperaturhäufigkeit"@de ;
+    phpp:userTerm "sobrecalentamiento"@es ;
+    phpp:hasAssociation phpp:assoc_overheating_1 ;
+    phpp:hasAssociation phpp:assoc_overheating_2 ;
+    phpp:note "No lexicon key: the workbook's vocabulary for this is a sheet name rather than a word a user types." .
+phpp:wall a phpp:Concept ;
+    phpp:canonicalName "Wall assembly"@en ;
+    phpp:conceptType phpp:Assembly ;
+    phpp:unitFamily phpp:unit_transmittance ;
+    phpp:lexiconKey "wall" ;
+    phpp:workbookAlias "wall"@en ;
+    phpp:workbookAlias "walls"@en ;
+    phpp:workbookAlias "wand"@de ;
+    phpp:workbookAlias "waende"@de ;
+    phpp:workbookAlias "wande"@de ;
+    phpp:workbookAlias "aussenwand"@de ;
+    phpp:workbookAlias "innenwand"@de ;
+    phpp:workbookAlias "exterior"@en ;
+    phpp:workbookAlias "facade"@en ;
+    phpp:workbookAlias "fassade"@de ;
+    phpp:corpusTerm "wall"@en ;
+    phpp:corpusTerm "exterior wall"@en ;
+    phpp:corpusTerm "U-value"@en ;
+    phpp:corpusTerm "Aussenwand"@de ;
+    phpp:userTerm "muro"@es ;
+    phpp:userTerm "fachada"@es ;
+    phpp:userTerm "pared"@es ;
+    phpp:hasAssociation phpp:assoc_wall_1 ;
+    phpp:hasAssociation phpp:assoc_wall_2 .
+phpp:roof a phpp:Concept ;
+    phpp:canonicalName "Roof assembly"@en ;
+    phpp:conceptType phpp:Assembly ;
+    phpp:unitFamily phpp:unit_transmittance ;
+    phpp:lexiconKey "roof" ;
+    phpp:workbookAlias "roof"@en ;
+    phpp:workbookAlias "roofs"@en ;
+    phpp:workbookAlias "dach"@de ;
+    phpp:workbookAlias "dachflaeche"@de ;
+    phpp:workbookAlias "dachschraege"@de ;
+    phpp:workbookAlias "rooftop"@en ;
+    phpp:corpusTerm "roof"@en ;
+    phpp:corpusTerm "roof assembly"@en ;
+    phpp:corpusTerm "Dach"@de ;
+    phpp:userTerm "cubierta"@es ;
+    phpp:userTerm "tejado"@es ;
+    phpp:hasAssociation phpp:assoc_roof_1 .
+phpp:floor a phpp:Concept ;
+    phpp:canonicalName "Floor assembly"@en ;
+    phpp:conceptType phpp:Assembly ;
+    phpp:unitFamily phpp:unit_transmittance ;
+    phpp:lexiconKey "floor" ;
+    phpp:workbookAlias "floor"@en ;
+    phpp:workbookAlias "floors"@en ;
+    phpp:workbookAlias "boden"@de ;
+    phpp:workbookAlias "bodenplatte"@de ;
+    phpp:workbookAlias "kellerdecke"@de ;
+    phpp:workbookAlias "erdreich"@de ;
+    phpp:workbookAlias "ground"@en ;
+    phpp:workbookAlias "slab"@en ;
+    phpp:workbookAlias "foundation"@en ;
+    phpp:corpusTerm "floor slab"@en ;
+    phpp:corpusTerm "ground"@en ;
+    phpp:corpusTerm "Bodenplatte"@de ;
+    phpp:corpusTerm "ISO 13370"@en ;
+    phpp:userTerm "solera"@es ;
+    phpp:userTerm "suelo"@es ;
+    phpp:userTerm "forjado"@es ;
+    phpp:hasAssociation phpp:assoc_floor_1 .
+phpp:windows a phpp:Concept ;
+    phpp:canonicalName "Windows"@en ;
+    phpp:conceptType phpp:Assembly ;
+    phpp:unitFamily phpp:unit_transmittance ;
+    phpp:lexiconKey "windows" ;
+    phpp:workbookAlias "window"@en ;
+    phpp:workbookAlias "windows"@en ;
+    phpp:workbookAlias "fenster"@de ;
+    phpp:workbookAlias "frame"@en ;
+    phpp:workbookAlias "frames"@en ;
+    phpp:workbookAlias "glazing"@en ;
+    phpp:workbookAlias "glass"@en ;
+    phpp:corpusTerm "window"@en ;
+    phpp:corpusTerm "Uw"@en ;
+    phpp:corpusTerm "installed U-value"@en ;
+    phpp:corpusTerm "Fenster"@de ;
+    phpp:userTerm "ventana"@es ;
+    phpp:userTerm "ventanas"@es ;
+    phpp:userTerm "carpinteria"@es ;
+    phpp:hasAssociation phpp:assoc_windows_1 ;
+    phpp:hasAssociation phpp:assoc_windows_2 ;
+    phpp:hasAssociation phpp:assoc_windows_3 .
+phpp:glazing a phpp:Concept ;
+    phpp:canonicalName "Glazing"@en ;
+    phpp:conceptType phpp:Property ;
+    phpp:unitFamily phpp:unit_transmittance ;
+    phpp:lexiconKey "glazing" ;
+    phpp:workbookAlias "glazing"@en ;
+    phpp:workbookAlias "glass"@en ;
+    phpp:workbookAlias "glazed"@en ;
+    phpp:workbookAlias "pane"@en ;
+    phpp:workbookAlias "panes"@en ;
+    phpp:workbookAlias "verglasung"@de ;
+    phpp:workbookAlias "glas"@de ;
+    phpp:corpusTerm "glazing"@en ;
+    phpp:corpusTerm "g-value"@en ;
+    phpp:corpusTerm "Ug"@en ;
+    phpp:corpusTerm "Verglasung"@de ;
+    phpp:userTerm "vidrio"@es ;
+    phpp:userTerm "acristalamiento"@es ;
+    phpp:hasAssociation phpp:assoc_glazing_1 ;
+    phpp:hasAssociation phpp:assoc_glazing_2 .
+phpp:shading a phpp:Concept ;
+    phpp:canonicalName "Shading"@en ;
+    phpp:conceptType phpp:Property ;
+    phpp:unitFamily phpp:unit_fraction ;
+    phpp:lexiconKey "shading" ;
+    phpp:workbookAlias "shading"@en ;
+    phpp:workbookAlias "shade"@en ;
+    phpp:workbookAlias "shadow"@en ;
+    phpp:workbookAlias "overhang"@en ;
+    phpp:workbookAlias "verschattung"@de ;
+    phpp:workbookAlias "beschattung"@de ;
+    phpp:workbookAlias "horizon"@en ;
+    phpp:workbookAlias "reveal"@en ;
+    phpp:corpusTerm "shading"@en ;
+    phpp:corpusTerm "shading factor"@en ;
+    phpp:corpusTerm "Verschattung"@de ;
+    phpp:userTerm "sombreamiento"@es ;
+    phpp:userTerm "proteccion solar"@es ;
+    phpp:hasAssociation phpp:assoc_shading_1 ;
+    phpp:hasAssociation phpp:assoc_shading_2 ;
+    phpp:note "The concept that made the no-embeddings decision concrete: the runtime encoder has no representation of `Verschattung`." .
+phpp:insulation a phpp:Concept ;
+    phpp:canonicalName "Insulation"@en ;
+    phpp:conceptType phpp:Property ;
+    phpp:unitFamily phpp:unit_conductivity ;
+    phpp:lexiconKey "insulation" ;
+    phpp:workbookAlias "insulation"@en ;
+    phpp:workbookAlias "insulate"@en ;
+    phpp:workbookAlias "insulated"@en ;
+    phpp:workbookAlias "dammung"@de ;
+    phpp:workbookAlias "daemmung"@de ;
+    phpp:workbookAlias "waermedaemmung"@de ;
+    phpp:workbookAlias "warmedammung"@de ;
+    phpp:workbookAlias "wdvs"@de ;
+    phpp:workbookAlias "dammstoff"@de ;
+    phpp:workbookAlias "daemmstoff"@de ;
+    phpp:workbookAlias "lambda"@en ;
+    phpp:workbookAlias "conductivity"@en ;
+    phpp:corpusTerm "insulation"@en ;
+    phpp:corpusTerm "lambda"@en ;
+    phpp:corpusTerm "thermal conductivity"@en ;
+    phpp:corpusTerm "Dämmung"@de ;
+    phpp:userTerm "aislamiento"@es ;
+    phpp:userTerm "aislante"@es ;
+    phpp:hasAssociation phpp:assoc_insulation_1 ;
+    phpp:hasAssociation phpp:assoc_insulation_2 ;
+    phpp:hasAssociation phpp:assoc_insulation_3 .
+phpp:thermal_bridge a phpp:Concept ;
+    phpp:canonicalName "Thermal bridge"@en ;
+    phpp:conceptType phpp:Property ;
+    phpp:unitFamily phpp:unit_linear_transmittance ;
+    phpp:lexiconKey "thermal_bridge" ;
+    phpp:workbookAlias "thermal"@en ;
+    phpp:workbookAlias "bridge"@en ;
+    phpp:workbookAlias "bridges"@en ;
+    phpp:workbookAlias "waermebruecke"@de ;
+    phpp:workbookAlias "warmebrucke"@de ;
+    phpp:workbookAlias "waermebruecken"@de ;
+    phpp:workbookAlias "psi"@en ;
+    phpp:workbookAlias "chi"@en ;
+    phpp:workbookAlias "junction"@en ;
+    phpp:workbookAlias "junctions"@en ;
+    phpp:workbookAlias "linear"@en ;
+    phpp:corpusTerm "thermal bridge"@en ;
+    phpp:corpusTerm "psi value"@en ;
+    phpp:corpusTerm "Wärmebrücke"@de ;
+    phpp:corpusTerm "f_Rsi"@en ;
+    phpp:userTerm "puente termico"@es ;
+    phpp:userTerm "puente térmico"@es ;
+    phpp:userTerm "puentes termicos"@es ;
+    phpp:hasAssociation phpp:assoc_thermal_bridge_1 ;
+    phpp:hasAssociation phpp:assoc_thermal_bridge_2 ;
+    phpp:hasAssociation phpp:assoc_thermal_bridge_3 ;
+    phpp:note "`linear_transmittance` and `conductivity` are the same unit and different meanings — a ψ in W/(mK) is per metre of junction, a λ in W/(mK) is per metre of thickness. Two families so arithmetic refuses to add them." .
+phpp:ventilation a phpp:Concept ;
+    phpp:canonicalName "Ventilation"@en ;
+    phpp:conceptType phpp:System ;
+    phpp:unitFamily phpp:unit_fraction ;
+    phpp:lexiconKey "ventilation" ;
+    phpp:workbookAlias "ventilation"@en ;
+    phpp:workbookAlias "vent"@en ;
+    phpp:workbookAlias "lueftung"@de ;
+    phpp:workbookAlias "luftung"@de ;
+    phpp:workbookAlias "mvhr"@en ;
+    phpp:workbookAlias "airflow"@en ;
+    phpp:workbookAlias "fan"@en ;
+    phpp:workbookAlias "hrv"@en ;
+    phpp:workbookAlias "heat recovery"@en ;
+    phpp:corpusTerm "ventilation"@en ;
+    phpp:corpusTerm "heat recovery"@en ;
+    phpp:corpusTerm "MVHR"@en ;
+    phpp:corpusTerm "Lüftung"@de ;
+    phpp:userTerm "ventilacion"@es ;
+    phpp:userTerm "ventilación"@es ;
+    phpp:userTerm "recuperador de calor"@es ;
+    phpp:hasAssociation phpp:assoc_ventilation_1 ;
+    phpp:hasAssociation phpp:assoc_ventilation_2 .
+phpp:materials a phpp:Concept ;
+    phpp:canonicalName "Materials and components"@en ;
+    phpp:conceptType phpp:Property ;
+    phpp:unitFamily phpp:unit_none ;
+    phpp:lexiconKey "materials" ;
+    phpp:workbookAlias "material"@en ;
+    phpp:workbookAlias "materials"@en ;
+    phpp:workbookAlias "werkstoff"@de ;
+    phpp:workbookAlias "bauteil"@de ;
+    phpp:workbookAlias "bauteile"@de ;
+    phpp:workbookAlias "component"@en ;
+    phpp:workbookAlias "components"@en ;
+    phpp:workbookAlias "assembly"@en ;
+    phpp:workbookAlias "assemblies"@en ;
+    phpp:corpusTerm "component"@en ;
+    phpp:corpusTerm "certified component"@en ;
+    phpp:corpusTerm "Bauteil"@de ;
+    phpp:userTerm "materiales"@es ;
+    phpp:userTerm "componentes"@es ;
+    phpp:hasAssociation phpp:assoc_materials_1 ;
+    phpp:hasAssociation phpp:assoc_materials_2 .
+
+# Each relation node records direction, order and its retrieval-only meaning.
+phpp:assoc_heating_demand_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:heating_demand ; phpp:targetConcept phpp:heating_demand_limit ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Heating demand to Heating demand criterion; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_heating_demand_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:heating_demand ; phpp:targetConcept phpp:insulation ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Heating demand to Insulation; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_heating_demand_3 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:heating_demand ; phpp:targetConcept phpp:airtightness ; phpp:ordinal 3 ; phpp:meaning "Curated retrieval association directed from Heating demand to Airtightness (n50); it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_heating_demand_4 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:heating_demand ; phpp:targetConcept phpp:thermal_bridge ; phpp:ordinal 4 ; phpp:meaning "Curated retrieval association directed from Heating demand to Thermal bridge; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_heating_demand_limit_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:heating_demand_limit ; phpp:targetConcept phpp:heating_demand ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Heating demand criterion to Heating demand; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_heating_load_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:heating_load ; phpp:targetConcept phpp:heating_demand ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Heating load to Heating demand; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_airtightness_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:airtightness ; phpp:targetConcept phpp:heating_demand ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Airtightness (n50) to Heating demand; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_airtightness_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:airtightness ; phpp:targetConcept phpp:ventilation ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Airtightness (n50) to Ventilation; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_overheating_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:overheating ; phpp:targetConcept phpp:shading ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Overheating frequency to Shading; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_overheating_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:overheating ; phpp:targetConcept phpp:glazing ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Overheating frequency to Glazing; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_wall_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:wall ; phpp:targetConcept phpp:insulation ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Wall assembly to Insulation; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_wall_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:wall ; phpp:targetConcept phpp:thermal_bridge ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Wall assembly to Thermal bridge; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_roof_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:roof ; phpp:targetConcept phpp:insulation ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Roof assembly to Insulation; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_floor_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:floor ; phpp:targetConcept phpp:insulation ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Floor assembly to Insulation; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_windows_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:windows ; phpp:targetConcept phpp:glazing ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Windows to Glazing; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_windows_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:windows ; phpp:targetConcept phpp:shading ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Windows to Shading; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_windows_3 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:windows ; phpp:targetConcept phpp:thermal_bridge ; phpp:ordinal 3 ; phpp:meaning "Curated retrieval association directed from Windows to Thermal bridge; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_glazing_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:glazing ; phpp:targetConcept phpp:windows ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Glazing to Windows; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_glazing_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:glazing ; phpp:targetConcept phpp:overheating ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Glazing to Overheating frequency; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_shading_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:shading ; phpp:targetConcept phpp:overheating ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Shading to Overheating frequency; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_shading_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:shading ; phpp:targetConcept phpp:windows ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Shading to Windows; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_insulation_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:insulation ; phpp:targetConcept phpp:wall ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Insulation to Wall assembly; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_insulation_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:insulation ; phpp:targetConcept phpp:roof ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Insulation to Roof assembly; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_insulation_3 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:insulation ; phpp:targetConcept phpp:floor ; phpp:ordinal 3 ; phpp:meaning "Curated retrieval association directed from Insulation to Floor assembly; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_thermal_bridge_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:thermal_bridge ; phpp:targetConcept phpp:wall ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Thermal bridge to Wall assembly; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_thermal_bridge_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:thermal_bridge ; phpp:targetConcept phpp:windows ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Thermal bridge to Windows; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_thermal_bridge_3 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:thermal_bridge ; phpp:targetConcept phpp:heating_demand ; phpp:ordinal 3 ; phpp:meaning "Curated retrieval association directed from Thermal bridge to Heating demand; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_ventilation_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:ventilation ; phpp:targetConcept phpp:airtightness ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Ventilation to Airtightness (n50); it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_ventilation_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:ventilation ; phpp:targetConcept phpp:heating_demand ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Ventilation to Heating demand; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_materials_1 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:materials ; phpp:targetConcept phpp:insulation ; phpp:ordinal 1 ; phpp:meaning "Curated retrieval association directed from Materials and components to Insulation; it may widen search vocabulary but asserts no causality and creates no evidence."@en .
+phpp:assoc_materials_2 a phpp:RetrievalAssociation ; phpp:sourceConcept phpp:materials ; phpp:targetConcept phpp:windows ; phpp:ordinal 2 ; phpp:meaning "Curated retrieval association directed from Materials and components to Windows; it may widen search vocabulary but asserts no causality and creates no evidence."@en .

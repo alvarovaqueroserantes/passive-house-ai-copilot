@@ -1,0 +1,5 @@
+# Optional local-only provider stack for the dedicated .venv-gpu.
+# Install after removing the CPU fastembed/onnxruntime packages; do not add this
+# file to the production image or the standard requirements lock.
+fastembed-gpu==0.8.0
+onnxruntime-gpu[cuda,cudnn]==1.29.0

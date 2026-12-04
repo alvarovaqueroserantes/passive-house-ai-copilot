@@ -1,0 +1,6 @@
+# PHPP Multi-Agent Optimization Platform — Python dependencies
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+openpyxl>=3.1
+networkx>=3.0

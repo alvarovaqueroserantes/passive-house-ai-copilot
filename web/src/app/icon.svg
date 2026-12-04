@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Passive House Copilot">
+  <rect width="32" height="32" rx="7" fill="#2C65F5"/>
+  <path d="M16 7.5 25 15v9.5h-5.6v-6.2h-6.8v6.2H7V15z"
+        fill="none" stroke="#fff" stroke-width="2.2"
+        stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

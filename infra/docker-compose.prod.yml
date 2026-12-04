@@ -1,0 +1,455 @@
+# Passive House Copilot — production stack for ONE cheap VPS.
+#
+# Single public host, path-based routing: `/api/*` -> backend, everything else ->
+# frontend. The ONLY public surface is Caddy's 80/443; backend and frontend live
+# on the private Docker network with no published ports. oauth2-proxy (Google
+# OIDC) validates every request and injects the authenticated email, which the
+# platform reads via PLATFORM_OWNER_HEADER. That replaces the loopback check the old
+# single-machine deployment relied on: the trust now lives in "only Caddy can
+# reach the app, and Caddy only passes emails Google verified".
+#
+# Secrets go in a local `infra/.env.prod` (never committed; see
+# infra/.env.prod.example). Run:
+#   docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d
+#
+# Interim URL (no bought domain): sslip.io maps ANY ip to a hostname and Let's
+# Encrypt issues certificates for it, so `https://<ip>.sslip.io` works today.
+# Replace HOST with the real domain at launch.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # Unbounded by default: the json-file driver ships `max-size: -1`, so a
+    # container's log grows until the disk does. A rotation policy that covers
+    # only one service is a policy nobody can rely on, so every service gets it.
+    # (This comment used to name PLATFORM_OTEL_EXPORTER=console as the reason the
+    # backend log grows fastest. That default is `none` since 2026-09-07 —
+    # nothing in the codebase creates a span — so the reason is now simply that
+    # an unbounded log is an unbounded log.)
+    logging: &log
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # `:?` AND NOT A BARE `${HOST}`, for the reason DEV_HOST cost 34 minutes.
+      #
+      # The Caddyfile's production site block is `{$HOST} {` — no default, because
+      # there is no sensible fallback for a public hostname. An empty value there
+      # produces a `{` with no key in front of it and Caddy refuses to start,
+      # taking the only thing listening on 443 with it. That is exactly the
+      # failure DEV_HOST caused on 2026-09-02, one line down, and this line was
+      # one unset variable away from the same outcome — `.env.prod.example` even
+      # ships `HOST=` blank, which is the `NAME=` trap CLAUDE.md records.
+      #
+      # `:?` fires on unset OR empty and stops `docker compose` BEFORE anything is
+      # pulled or recreated — measured: "required variable HOST is missing a
+      # value". A deploy that refuses to start beats a front door that dies after
+      # `up -d` has already replaced the containers.
+      HOST: ${HOST:?HOST must be the public hostname, e.g. 169.58.239.246.sslip.io — Caddy will not start on an empty site address}
+      # THE DEFAULT LIVES HERE, NOT IN THE CADDYFILE, AND THAT IS THE WHOLE
+      # LESSON OF THE 2026-09-02 OUTAGE.
+      #
+      # This line read `${DEV_HOST:-}`, and the comment above it said the
+      # Caddyfile's `{$DEV_HOST:dev.invalid}` would keep an unconfigured box
+      # safe. It could not. `${VAR:-}` does not leave the variable unset — it
+      # SETS IT TO THE EMPTY STRING — and Caddy's `:default` fires only when a
+      # placeholder's variable is ABSENT. So the site address expanded to
+      # nothing, the Caddyfile grew a `{` with no key in front of it, and Caddy
+      # refused to start:
+      #
+      #     Error: adapting config using caddyfile: server block without any key
+      #     is global configuration, and if used, it must be first
+      #
+      # Production was down for ~34 minutes. The backend and frontend were up and
+      # healthy the whole time; only the front door was gone.
+      #
+      # This is the FIFTH time this repository has paid for `NAME=` not being the
+      # same as omitting `NAME` — CLAUDE.md records the other four, which cost
+      # `PLATFORM_DB_PATH`, `PLATFORM_ALLOWED_ORIGINS`, `PLATFORM_PHPP_SOFFICE_BIN` and
+      # `PLATFORM_BACKUP_DIR`. The first four were caught by reading. This one shipped.
+      #
+      # The fix is to put the fallback where it survives being set: compose's
+      # `:-` fires on unset OR empty, so the container receives a real hostname
+      # either way and the Caddyfile placeholder never has to defend itself.
+      DEV_HOST: ${DEV_HOST:-dev.invalid}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Reverse-proxy mode (not forward_auth): each instance protects ONE upstream
+  # and redirects the browser to Google login on its own, so no 401-handling is
+  # needed in Caddy. Both share the same cookie secret, so one login covers both
+  # the frontend and the API.
+  #
+  # THE PIN IS A SECURITY FLOOR, NOT A PREFERENCE. It sat at v7.9.0 from the
+  # first deploy until 2026-09-07, and in that window two advisories landed on
+  # exactly the mechanism the platform's whole tenant model rests on:
+  #
+  #   CVE-2025-64484 (High, 8.5, fixed in 7.13.0) — an authenticated user could
+  #     smuggle an UNDERSCORE variant of a filtered header past the proxy. The
+  #     advisory names the frameworks that make it exploitable: "WSGI-based
+  #     frameworks such as Django, Flask, FastAPI". Platform is FastAPI, and the
+  #     header it derives every owner from is X-Forwarded-Email — so
+  #     `X_Forwarded_Email: someone-else@example.com` was one normalisation away
+  #     from being read as an identity. 7.13.0 normalises header names by
+  #     default, which is what closes it.
+  #   CVE-2026-40575 (Critical, 9.1, 7.5.0 – <7.15.2) — X-Forwarded-Uri
+  #     spoofing. It needs `--reverse-proxy` PLUS a skip-auth rule, and this
+  #     deployment sets neither, so it was never live here. It is the reason
+  #     `--skip-auth-route` must never be added on a version below 7.15.2.
+  #
+  # `test_infra_deploy_guards.py::test_the_oauth_proxy_is_pinned_above_the_header_smuggling_fix`
+  # keeps the floor: it reads the tag out of EVERY compose file that ships the
+  # image and refuses anything under 7.13.0, so a future edit cannot walk back
+  # into the hole. Nothing else in this repository reads this number.
+  #
+  # Not changed with the bump, deliberately: `--trusted-proxy-ip` (new in
+  # 7.15.2, default 0.0.0.0/0) narrows which peers may set X-Forwarded-*.
+  # Setting it wrong makes oauth2-proxy overwrite Caddy's X-Forwarded-For, and
+  # `identity.client_ip` reads that header for the per-IP rate limiter — every
+  # user would then share one bucket. It needs a measurement first (does Caddy
+  # REPLACE or APPEND an untrusted XFF?), so it belongs to the unit that makes
+  # it. See P6.7 of PLAN-AFINADO-2026-09 (a record in docs-vault).
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+    restart: unless-stopped
+    logging: *log
+    environment:
+      OAUTH2_PROXY_PROVIDER: google
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      # `:?` ON EVERY REQUIRED VALUE, not only the one that broke.
+      #
+      # HOST got this after `DEV_HOST: ${DEV_HOST:-}` took production down on
+      # 2026-09-02, and these were left bare in that same fix — the identical
+      # shape: no default, shipped blank in `.env.prod.example`, and required.
+      # Measured against the then-pinned oauth2-proxy v7.9.0 image, an empty value is
+      # `exit 1, invalid configuration: missing setting: cookie-secret /
+      # client-id / client-secret`, and with `restart: unless-stopped` that is a
+      # restart loop behind a 502 front door.
+      #
+      # `DEEPSEEK_API_KEY` below is the quiet one: the platform STARTS, serves,
+      # and cannot call the model. A deploy that refuses beats a platform that
+      # looks healthy and cannot answer.
+      OAUTH2_PROXY_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in infra/.env.prod — oauth2-proxy exits 1 without it and restart-loops into a 502}
+      OAUTH2_PROXY_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in infra/.env.prod — oauth2-proxy exits 1 without it and restart-loops into a 502}
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_COOKIE_SECRET:?set OAUTH2_COOKIE_SECRET in infra/.env.prod — oauth2-proxy exits 1 without it and restart-loops into a 502}
+      # NO DEFAULT, BECAUSE THE DEFAULT WAS THE HOLE (A-01). This read
+      # `${OAUTH2_EMAIL_DOMAINS:-*}`, and a `*` entry sets `allowAll` in
+      # oauth2-proxy (v7.15.4 `validator.go:80-100`): every Google account could
+      # log in. No value at all is a configuration error
+      # (`pkg/validation/options.go:50-53`). Measured 2026-09-14 on the pinned
+      # v7.15.4: unset and empty both exit 1, "missing setting for email
+      # validation" (whose hint, `use email-domain=*`, is the hole again), and
+      # `example.com` starts. So `:?`, like the three above: compose stops before
+      # anything is pulled or recreated instead of restart-looping into a 502.
+      OAUTH2_PROXY_EMAIL_DOMAINS: ${OAUTH2_EMAIL_DOMAINS:?set OAUTH2_EMAIL_DOMAINS in infra/.env.prod to the Google Workspace domain allowed to log in, e.g. example.com — * admits every Google account}
+      OAUTH2_PROXY_UPSTREAMS: "http://frontend:3001"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      OAUTH2_PROXY_REDIRECT_URL: https://${HOST}/oauth2/callback
+    # No published ports: only Caddy reaches it.
+
+  oauth2-proxy-api:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+    restart: unless-stopped
+    logging: *log
+    environment:
+      OAUTH2_PROXY_PROVIDER: google
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4181
+      OAUTH2_PROXY_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in infra/.env.prod — oauth2-proxy exits 1 without it and restart-loops into a 502}
+      OAUTH2_PROXY_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in infra/.env.prod — oauth2-proxy exits 1 without it and restart-loops into a 502}
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_COOKIE_SECRET:?set OAUTH2_COOKIE_SECRET in infra/.env.prod — oauth2-proxy exits 1 without it and restart-loops into a 502}
+      OAUTH2_PROXY_EMAIL_DOMAINS: ${OAUTH2_EMAIL_DOMAINS:?set OAUTH2_EMAIL_DOMAINS in infra/.env.prod to the Google Workspace domain allowed to log in, e.g. example.com — * admits every Google account}
+      OAUTH2_PROXY_UPSTREAMS: "http://backend:8011"
+      # Inject the verified email into the upstream request. In reverse-proxy
+      # mode oauth2-proxy sets X-Forwarded-Email (and X-Forwarded-User) — the
+      # X-Auth-Request-* names are for the forward_auth mode, not this one.
+      OAUTH2_PROXY_PASS_USER_HEADERS: "true"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      # The briefing/ask endpoints compile a graph and recalcite via LibreOffice —
+      # measured at 88 s+ — so the default 30 s upstream timeout 502s them. 600 s
+      # matches Caddy's own proxy timeout.
+      OAUTH2_PROXY_UPSTREAM_TIMEOUT: 600s
+      OAUTH2_PROXY_REDIRECT_URL: https://${HOST}/oauth2/callback
+    # No published ports: only Caddy reaches it.
+
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/alvarovaqueroserantes/phcopilot/platform-api:main}
+    restart: unless-stopped
+    logging: *log
+    # LET THE KERNEL PICK THE RIGHT VICTIM.
+    #
+    # `settings.py` records `OOMKilled=true` for this service. With no limit
+    # anywhere, the kernel's OOM killer chooses among caddy, two oauth2-proxies,
+    # the frontend and the backend — and killing Caddy takes the only listener
+    # on 443 with it while the app that caused the pressure keeps running. A
+    # ceiling on the backend makes it the one that dies, which is recoverable:
+    # `restart: unless-stopped` brings it back and /api/ready reports the gap.
+    #
+    # 6g against a 7.8 GiB box and a measured ~4.0 GiB peak for one open
+    # workbook session (RAG index + compiled graph + a LibreOffice recalc).
+    # That is 50% headroom over the peak and ~1.3 GiB left for the host after
+    # every other container. If OOM kills start appearing at 6g the answer is a
+    # bigger machine, never a second worker — see the capacity note above.
+    #
+    # memswap_limit equal to mem_limit disables swap for this container: a
+    # 4 GiB process swapping on a VPS disk does not recover, it just stops
+    # answering while looking alive.
+    mem_limit: 6g
+    memswap_limit: 6g
+    # 88 s is the measured graph compile. Docker's default grace is 10 s, so
+    # every deploy so far has SIGKILLed whatever was in flight: a compile died
+    # mid-`soffice`, a streaming turn ended without a `done` event. 120 s here
+    # against uvicorn's own --timeout-graceful-shutdown 100 in the image CMD,
+    # so uvicorn always gets to finish first and Docker's kill is the backstop
+    # rather than the mechanism.
+    stop_grace_period: 120s
+    environment:
+      # The header oauth2-proxy injects in reverse-proxy mode (X-Forwarded-Email).
+      PLATFORM_OWNER_HEADER: X-Forwarded-Email
+      # Who may reach /ops/backup and /telemetry/errors (comma-separated emails).
+      PLATFORM_ADMIN_OWNERS: ${PLATFORM_ADMIN_OWNERS:-}
+      PLATFORM_OWNER_REQUIRED: "true"
+      # Behind the proxy we are NOT on loopback; the proxy is the trust boundary.
+      PLATFORM_OWNER_HEADER_REQUIRES_LOOPBACK: "0"
+      # The public name the browser reaches us by — the Host header is
+      # `169.58.239.246.sslip.io` (or the real domain at launch), which must be in
+      # the allowlist or every request is a 400 (DNS-rebinding defence).
+      PLATFORM_ALLOWED_HOSTS: ${HOST}
+      PLATFORM_ALLOWED_ORIGINS: https://${HOST}
+      # DB and backups use the code's own defaults (/srv/data/...), which the
+      # image already chowns to the `arx` user — do NOT override to /data.
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?set DEEPSEEK_API_KEY in infra/.env.prod — without it the platform starts, serves, and cannot call the model}
+      # Opt-in shadow only. The key in .env.prod is otherwise invisible to the container.
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      PLATFORM_JEV_ENABLED: ${PLATFORM_JEV_ENABLED:-0}
+      PLATFORM_JEV_MODEL: ${PLATFORM_JEV_MODEL:-jev-1.13.0}
+      PLATFORM_JEV_TIMEOUT_S: ${PLATFORM_JEV_TIMEOUT_S:-5.0}
+      PLATFORM_JEV_SHADOW_SAMPLE: ${PLATFORM_JEV_SHADOW_SAMPLE:-1.0}
+      # Semantic graph ON in prod: an invariant-safe RETRIEVAL AID (its payloads are
+      # marked navigation-only, never factual evidence in answer prose). Set where it
+      # survives being set — the compose default, not the code default — overridable
+      # from infra/.env.prod. Turn OFF by setting PLATFORM_SEMANTIC_GRAPH_ENABLED=0 there.
+      PLATFORM_SEMANTIC_GRAPH_ENABLED: ${PLATFORM_SEMANTIC_GRAPH_ENABLED:-1}
+      # Jev ROUTING stays OFF in prod: it may only route live once its gate is backed
+      # by REAL prod-shadow traffic (the bootstrap gate is provisional; a local replay
+      # could not reconstruct has_workbook). Turn on prod shadow (PLATFORM_JEV_ENABLED=1)
+      # first, accumulate + gate, then flip this. Inert without a promotion regardless.
+      PLATFORM_JEV_ROUTING: ${PLATFORM_JEV_ROUTING:-0}
+      # The web tools read configuration inside the backend container. Compose's
+      # `--env-file` supplies interpolation only; without these mappings the UI
+      # could enable web mode while every web tool had no provider or key.
+      PLATFORM_WEB_SEARCH_PROVIDER: ${PLATFORM_WEB_SEARCH_PROVIDER:-brave}
+      PLATFORM_WEB_SEARCH_API_KEY_ENV: ${PLATFORM_WEB_SEARCH_API_KEY_ENV:-BRAVE_SEARCH_API_KEY}
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      # Memory: measured peak ~3.9 GiB for one session (RAG 1.8 + graph 1.0 +
+      # soffice 1.1). One session is the safe default; see docs/deployment.md.
+      PLATFORM_PHPP_MAX_SESSIONS: "1"
+      # One exact workbook measurement at a time; two LibreOffice processes
+      # compete with the graph/RAG session for the container's 6 GiB ceiling.
+      PLATFORM_RECALC_MAX_CONCURRENCY: "1"
+      PLATFORM_BRAIN_SWEEP_MAX_VARIANTS: "3"
+
+      # ── THE COPY THAT LEAVES THE BOX ──────────────────────────────────────
+      # Seven snapshots on the same disk they protect is not a backup, it is a
+      # second copy of one failure. `run_backup` has always called
+      # `push_offsite()`, and `push_offsite` has always returned
+      # `{"pushed": None, "reason": "not_configured"}` because THIS LINE DID NOT
+      # EXIST — the machinery was complete and connected to nowhere.
+      #
+      # Unset it and the platform now says so: `backup_offsite_unconfigured`
+      # appears on `/health`, which a monitor can read since the probes were
+      # unblocked. That is what stops this silently un-wiring itself on some
+      # future redeploy.
+      PLATFORM_BACKUP_PUSH_CMD: ${PLATFORM_BACKUP_PUSH_CMD:-}
+      PLATFORM_BACKUP_REMOTE: ${PLATFORM_BACKUP_REMOTE:-}
+      # THE ONLY THING HERE THAT CAN REACH A HUMAN.
+      #
+      # `backup.py` has pinged a heartbeat URL and mailed on failure since it
+      # was written — and neither line has ever run in production, because none
+      # of these variables was passed into the container, so `notify.configured()`
+      # is False and `ping()` returns `not_configured`. Everything the platform
+      # knows about its own state has been written to `/health` and read by
+      # nothing between deploys.
+      #
+      # A heartbeat is the half that survives the box dying: `/health` can only
+      # report a failed backup while something is alive to answer, whereas a
+      # watcher expecting a ping every 24 h complains about SILENCE. `backup.py`
+      # appends `/fail` on a bad pass, which is the healthchecks.io and Better
+      # Stack convention.
+      #
+      # Blank until an operator sets them, and blank is safe here: `notify.py`
+      # tests for truthiness, so an empty value is "unconfigured", not a broken
+      # SMTP dial. The variables are documented in infra/.env.prod.example.
+      PLATFORM_BACKUP_HEARTBEAT_URL: ${PLATFORM_BACKUP_HEARTBEAT_URL:-}
+      PLATFORM_SMTP_HOST: ${PLATFORM_SMTP_HOST:-}
+      PLATFORM_SMTP_PORT: ${PLATFORM_SMTP_PORT:-}
+      PLATFORM_SMTP_USER: ${PLATFORM_SMTP_USER:-}
+      PLATFORM_SMTP_PASSWORD: ${PLATFORM_SMTP_PASSWORD:-}
+      PLATFORM_SMTP_FROM: ${PLATFORM_SMTP_FROM:-}
+      PLATFORM_NOTIFY_TO: ${PLATFORM_NOTIFY_TO:-}
+      # rclone reads its credentials from here. Mounted read-only, and the token
+      # in it should be scoped WRITE-ONLY to one bucket: this container already
+      # holds the database, so the thing worth protecting is the ability to read
+      # the backups back and to delete them, not the ability to add to them.
+      RCLONE_CONFIG: /srv/secrets/rclone.conf
+    volumes:
+      - app_data:/srv/data
+      - app_uploads:/srv/ai-svc/data
+      # The reference workbooks, read-only, for the recalc canary only.
+      - ../testdata/phpp:/srv/testdata/phpp:ro
+      # The push script, and the credentials it needs. Both read-only: the
+      # container runs them and must never be able to rewrite them.
+      - ./backup-push.sh:/srv/infra/backup-push.sh:ro
+      - ./secrets:/srv/secrets:ro
+
+  # ── the copy that is never more than a second old ────────────────────────
+  #
+  # `backup.py` takes a snapshot nightly, so the recovery point objective is up
+  # to 24 hours. Litestream ships WAL frames as they are written and takes that
+  # to roughly one second. The two are both kept and neither replaces the other:
+  # the nightly pass produces a whole file anybody can `cp`, and it carries the
+  # UPLOADS, which Litestream does not — it replicates one SQLite database, and
+  # the customers' workbooks live on `app_uploads`.
+  #
+  # STARTS ONLY WHEN ASKED FOR, and only when configured. Two mechanisms,
+  # because one is not enough:
+  #
+  #   * the `replication` PROFILE keeps it out of a plain `docker compose up -d`,
+  #     so the platform comes up exactly as it does today;
+  #   * the variables below default to EMPTY rather than being required with
+  #     `:?`. Measured on this file: `docker compose config` interpolates every
+  #     service whether or not its profile is selected, so a `:?` here made the
+  #     ordinary `up` fail on a missing bucket — the opposite of the intent.
+  #     The command refuses loudly instead, which is a sentence an operator can
+  #     act on rather than a YAML interpolation error.
+  litestream:
+    profiles: ["replication"]
+    image: litestream/litestream:0.5
+    restart: unless-stopped
+    logging: *log
+    # A WAL shipper is a few MB of Go plus the frames in flight. The ceiling is
+    # here so that a bug in it cannot become the reason the kernel picks a
+    # victim on a 7.8 GiB box whose backend already reserves 6.
+    mem_limit: 256m
+    memswap_limit: 256m
+    # `sh -c`, so an unconfigured stack refuses with a sentence rather than
+    # with whatever an S3 client says when handed an empty bucket name.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        missing=
+        for v in LITESTREAM_BUCKET LITESTREAM_ENDPOINT LITESTREAM_REGION LITESTREAM_ACCESS_KEY_ID LITESTREAM_SECRET_ACCESS_KEY; do
+          eval "val=\$$v"
+          [ -z "$$val" ] && missing="$$missing $$v"
+        done
+        if [ -n "$$missing" ]; then
+          echo "litestream: unset ->$$missing" >&2
+          echo "Replication is OFF. Set the five LITESTREAM_* values in" >&2
+          echo "infra/.env.prod; docs/deployment.md has the four B2 console" >&2
+          echo "steps that produce them." >&2
+          exit 1
+        fi
+        exec litestream replicate -config /etc/litestream.yml
+    environment:
+      LITESTREAM_BUCKET: ${LITESTREAM_BUCKET:-}
+      LITESTREAM_PATH: ${LITESTREAM_PATH:-platform-prod}
+      LITESTREAM_ENDPOINT: ${LITESTREAM_ENDPOINT:-}
+      LITESTREAM_REGION: ${LITESTREAM_REGION:-}
+      LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:-}
+      LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:-}
+    volumes:
+      # THE SAME VOLUME THE BACKEND WRITES, at the same path its settings
+      # resolve to. Not read-only: Litestream needs to read the `-shm` and to
+      # take its own read lock, which SQLite cannot do on a read-only mount.
+      - app_data:/srv/data
+      - ./litestream.yml:/etc/litestream.yml:ro
+    depends_on:
+      - backend
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-ghcr.io/alvarovaqueroserantes/phcopilot/platform-web:main}
+    restart: unless-stopped
+    logging: *log
+    environment:
+      # The browser calls the API through Caddy's /api path.
+      PLATFORM_API_BASE: https://${HOST}/api
+
+  # ── analytics: cost, tool failures and round counts (P6.5) ────────────────
+  #
+  # NOT the OTel-spans-to-Grafana the plan named, and the difference is worth
+  # stating rather than glossing. Metabase cannot ingest traces. It fits anyway
+  # because THE TRACE IS ALREADY IN THE DATABASE: `turn_events` is one row per
+  # span, with `turn_id`, `round`, `name`, `t_start`, `t_end`, `ok` and `code`.
+  # What an exporter would add over those rows is tracing across processes, and
+  # this platform is one process by construction. What it would cost is an
+  # account, an exporter and a second place for numbers to disagree.
+  #
+  # BOTH SERVICES ARE IN THE `analytics` PROFILE, so a plain `up -d` is
+  # unchanged. Start them deliberately:
+  #
+  #   docker compose -f infra/docker-compose.prod.yml --profile analytics up -d
+  #
+  # and reach Metabase over an SSH tunnel, never over Caddy:
+  #
+  #   ssh -N -L 3030:127.0.0.1:3030 <user>@<host>   # then http://localhost:3030
+  #
+  # It is bound to 127.0.0.1 for that reason. Publishing it would mean a second
+  # public surface with its own login for two people who already have SSH.
+  analytics-snapshot:
+    profiles: ["analytics"]
+    # The BACKEND image, which is already on the host and already has Python and
+    # SQLite. A second image for a 130-line script is 300 MB for nothing.
+    image: ${BACKEND_IMAGE:-ghcr.io/alvarovaqueroserantes/phcopilot/platform-api:main}
+    restart: unless-stopped
+    logging: *log
+    mem_limit: 256m
+    memswap_limit: 256m
+    entrypoint: ["python", "/srv/infra/analytics_snapshot.py"]
+    command: ["--interval", "${ANALYTICS_SNAPSHOT_INTERVAL_S:-300}"]
+    volumes:
+      # READ-ONLY on the live database. `VACUUM INTO` reads; the mount says so.
+      - app_data:/srv/data:ro
+      - analytics_data:/srv/analytics
+      - ./analytics_snapshot.py:/srv/infra/analytics_snapshot.py:ro
+    depends_on:
+      - backend
+
+  metabase:
+    profiles: ["analytics"]
+    image: metabase/metabase:v0.56.11
+    restart: unless-stopped
+    logging: *log
+    # A JVM. 1g against a 7.8 GiB box whose backend reserves 6 as a CEILING and
+    # peaks at a measured ~4.0 — so the pair fit with room, and this container
+    # is the one that dies first if they ever do not.
+    mem_limit: 1g
+    memswap_limit: 1g
+    environment:
+      MB_JETTY_HOST: 0.0.0.0
+      MB_JETTY_PORT: "3000"
+      # Metabase's OWN state — questions, dashboards, users — in its own volume.
+      # H2 is fine for a two-person instance and keeps this to one container.
+      MB_DB_TYPE: h2
+      MB_DB_FILE: /metabase-data/metabase.db
+    volumes:
+      - metabase_data:/metabase-data
+      # The SNAPSHOT, read-only. Add it in Metabase as a SQLite database with
+      # the absolute path /analytics/platform-analytics.sqlite3.
+      - analytics_data:/analytics:ro
+    ports:
+      # LOOPBACK ONLY. Reached through an SSH tunnel; see the note above.
+      - "127.0.0.1:3030:3000"
+    depends_on:
+      - analytics-snapshot
+
+volumes:
+  caddy_data:
+  caddy_config:
+  app_data:
+  app_uploads:
+  analytics_data:
+  metabase_data:

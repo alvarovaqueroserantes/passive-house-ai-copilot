@@ -1,0 +1,15 @@
+services:
+  gate:
+    volumes:
+      - type: bind
+        source: ${PLATFORM_GATE_GIT_COMMON_DIR:?use infra/run-gate.ps1 from a Windows checkout}
+        target: /gate-git/common
+        read_only: true
+      - type: bind
+        source: ${PLATFORM_GATE_GIT_DIR:?use infra/run-gate.ps1 from a Windows checkout}
+        target: /gate-git/worktree
+        read_only: true
+    environment:
+      GIT_COMMON_DIR: /gate-git/common
+      GIT_DIR: /gate-git/worktree
+      GIT_WORK_TREE: /repo

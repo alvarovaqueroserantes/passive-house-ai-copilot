@@ -1,0 +1,85 @@
+# What must NOT travel to the Docker daemon.
+#
+# The previous version excluded source noise but not runtime state, so the build
+# context was roughly 14 GB (2026-08-23 audit) — every upload, the 10 GB model
+# cache, the 1.5 GB of source PDFs and two SQLite databases, sent over the socket
+# on every build. The context is now a few hundred MB.
+#
+# The rule: exclude everything, then re-admit exactly what a Dockerfile COPYs.
+# Getting this wrong in the other direction is worse than a slow build — it is a
+# licensed PHPP workbook or a customer's upload inside a published image.
+
+# ── never, under any circumstances ──────────────────────────────────────────
+**/.env
+**/.env.*
+!**/.env.example
+**/*.xlsx
+**/*.xlsm
+**/*.xls
+**/*.ppp
+!bodye_extracted_data/**
+
+# ── build and tooling noise ─────────────────────────────────────────────────
+**/node_modules
+**/.next
+**/.venv
+**/.venv-*
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.git
+**/.gitignore
+**/.DS_Store
+**/.claude
+**/*.log
+**/tsconfig.tsbuildinfo
+
+# ── runtime state: belongs on a mounted volume, never in an image ───────────
+ai-svc/data/uploads
+ai-svc/data/exports
+ai-svc/data/graph_cache
+ai-svc/data/session_logs
+data/arx.sqlite3
+data/arx.sqlite3-shm
+data/arx.sqlite3-wal
+data/phpp_graphs
+data/backups
+
+# ── knowledge: build-time inputs and abandoned experiments ──────────────────
+# `vectors/`, `chunks.jsonl` and the two manifests ARE copied by
+# infra/ai-svc.Dockerfile and must stay in the context. Everything else here is
+# either the source the corpus was built FROM (raw, 1.5 GB), an intermediate
+# (normalized, 18 MB), or 8.8 GB of reranker variants the licence sweep left
+# behind — one of which is non-commercially licensed and must never ship.
+data/knowledge/raw
+data/knowledge/normalized
+data/knowledge/.fastembed_cache
+
+# Qdrant's embedded-mode lock. It is a RUNTIME artefact of whichever process has
+# the store open, not corpus data: the image's own Qdrant mints its own on first
+# open, so a copied one is useless there.
+#
+# Excluded because it also makes the gate unrunnable. Measured 2026-09-04: with a
+# local backend serving the corpus lane, `docker compose -f infra/gate.compose.yml
+# run --rm --build gate` dies in `load build context` with "El proceso no tiene
+# acceso al archivo porque otro proceso tiene bloqueada una parte del archivo" —
+# Windows holds a mandatory lock, and Docker reads the whole context. So the
+# CANONICAL gate could not be run without first killing the backend, which is a
+# gate nobody runs. Same file, same single-writer rule the header of
+# gate.compose.yml already records for `rag._private_copy`.
+data/knowledge/vectors/.lock
+
+# ── developer surfaces the image has no use for ─────────────────────────────
+docs
+platform-research
+web/test-results
+web/playwright-report
+web/tests
+ai-svc/tests
+.playwright-mcp
+*.png
+ai-svc/phpp-graph/build
+**/*.md
+!ai-svc/requirements.lock.txt

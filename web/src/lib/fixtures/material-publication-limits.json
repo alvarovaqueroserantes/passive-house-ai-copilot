@@ -1,0 +1,175 @@
+{
+  "ledger": [
+    {
+      "kind": "record",
+      "lane": "reference_data",
+      "label": "peak_heating_load BODYE constant limit (not from workbook)",
+      "dataset": "platform BODYE Classic fallback limits",
+      "record_id": "peak_heating_load",
+      "value": 10.0,
+      "unit": "W/m²",
+      "limit_source": "bodye_constant",
+      "limit_exactness": "not_from_workbook",
+      "ref_id": "r5b72fa4422",
+      "material_binding": {
+        "owner": "test-owner",
+        "project_id": null,
+        "tool": "check_compliance"
+      }
+    },
+    {
+      "kind": "cell",
+      "lane": "file_graph",
+      "label": "per_demand workbook limit",
+      "coordinate": "Verification!K55",
+      "sheet": "Verification",
+      "value": 75.0,
+      "unit": "kWh/(m²a)",
+      "limit_source": "workbook",
+      "limit_exactness": "exact",
+      "ref_id": "ce85c166c67",
+      "material_binding": {
+        "owner": "test-owner",
+        "project_id": null,
+        "tool": "check_compliance",
+        "file_id": "fixture",
+        "workbook_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "calculation_id": "cached-1",
+        "calculation_version": "1",
+        "scenario_id": "baseline"
+      }
+    },
+    {
+      "kind": "cell",
+      "lane": "file_graph",
+      "label": "heating_demand passive_house limit",
+      "coordinate": "Verification!K36",
+      "sheet": "Verification",
+      "value": 15.0,
+      "unit": "kWh/(m²a)",
+      "limit_source": "workbook",
+      "limit_exactness": "selector_dependent",
+      "ref_id": "c4b3cd56af8",
+      "material_binding": {
+        "owner": "test-owner",
+        "project_id": null,
+        "tool": "check_compliance",
+        "file_id": "fixture",
+        "workbook_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "calculation_id": "cached-1",
+        "calculation_version": "1",
+        "scenario_id": "baseline"
+      }
+    }
+  ],
+  "publication": {
+    "version": 1,
+    "status": "validated",
+    "rendered_text": "- peak\\_heating\\_load BODYE constant limit (not from workbook): 10 W/m² — Passive House constant applied by this platform — not from this workbook, and not a citation of the standard [r5b72fa4422]\n\n- per\\_demand workbook limit: 75 kWh/(m²a) — Workbook cached value; limit read from this workbook's own criteria cell; scenario: baseline [ce85c166c67]\n\n- heating\\_demand passive\\_house limit: 15 kWh/(m²a) — Workbook cached value; limit read from this workbook's own criteria cell (selector_dependent); scenario: baseline [c4b3cd56af8]",
+    "claims": [
+      {
+        "claim_id": "mc_ce465937925c348bcac21316e6093ca8",
+        "subject": {
+          "key": "peak_heating_load BODYE constant limit (not from workbook)",
+          "label": "peak_heating_load BODYE constant limit (not from workbook)",
+          "dataset": "platform BODYE Classic fallback limits",
+          "record_id": "peak_heating_load"
+        },
+        "evidence": [
+          {
+            "ref_id": "r5b72fa4422",
+            "snapshot_hash": "5c0e01a54cfe56324d1dd986d47b4a209b2379bba18547594f22fba5801c90c3"
+          }
+        ],
+        "context": {
+          "owner": "test-owner",
+          "project_id": null,
+          "tool": "check_compliance"
+        },
+        "assumptions": [
+          "Passive House Classic constant applied by this platform because the workbook states no limit for this criterion (limit_source: bodye_constant, limit_exactness: not_from_workbook). It is not from this workbook, and it is not a citation of the standard: only the corpus can cite the standard."
+        ],
+        "authority": "structured_reference",
+        "value": "10",
+        "unit": "W/m²",
+        "limit": {
+          "source": "bodye_constant",
+          "exactness": "not_from_workbook"
+        }
+      },
+      {
+        "claim_id": "mc_5c32c231dbbbd45ab395fa7c8b3118ce",
+        "subject": {
+          "key": "Verification!K55",
+          "label": "per_demand workbook limit",
+          "coordinate": "Verification!K55"
+        },
+        "evidence": [
+          {
+            "ref_id": "ce85c166c67",
+            "snapshot_hash": "a6b233c35559a4f283aaca988c50864dd6dfb0c859d7bc0f6b24b542297bbfc8"
+          }
+        ],
+        "context": {
+          "owner": "test-owner",
+          "project_id": null,
+          "file_id": "fixture",
+          "workbook_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scenario_id": "baseline",
+          "calculation_id": "cached-1",
+          "calculation_version": "1",
+          "tool": "check_compliance"
+        },
+        "assumptions": [
+          "Limit read from this workbook's own criteria cell (limit_source: workbook, limit_exactness: exact). It is the file's figure, not a citation of the standard: only the corpus can cite the standard."
+        ],
+        "authority": "workbook_cached",
+        "value": "75",
+        "unit": "kWh/(m²a)",
+        "limit": {
+          "source": "workbook",
+          "exactness": "exact"
+        }
+      },
+      {
+        "claim_id": "mc_a3fab1ed126d42a9897914c946112c26",
+        "subject": {
+          "key": "Verification!K36",
+          "label": "heating_demand passive_house limit",
+          "coordinate": "Verification!K36"
+        },
+        "evidence": [
+          {
+            "ref_id": "c4b3cd56af8",
+            "snapshot_hash": "f423364024f1d520bfa4a643f5eb5f82ce51bece60c4afc9d06c771a527f340b"
+          }
+        ],
+        "context": {
+          "owner": "test-owner",
+          "project_id": null,
+          "file_id": "fixture",
+          "workbook_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scenario_id": "baseline",
+          "calculation_id": "cached-1",
+          "calculation_version": "1",
+          "tool": "check_compliance"
+        },
+        "assumptions": [
+          "Limit read from this workbook's own criteria cell (limit_source: workbook, limit_exactness: selector_dependent). It is the file's figure, not a citation of the standard: only the corpus can cite the standard."
+        ],
+        "authority": "workbook_cached",
+        "value": "15",
+        "unit": "kWh/(m²a)",
+        "limit": {
+          "source": "workbook",
+          "exactness": "selector_dependent"
+        }
+      }
+    ],
+    "unresolved": [],
+    "limitations": [
+      "Validation binds these statements to recorded evidence and identity; it is not certification or a general semantic truth check."
+    ],
+    "content_hash": "b5c0fdff0bd00698454b2f368459ba927f763134954a2b3b51ee1174392aed89"
+  }
+}

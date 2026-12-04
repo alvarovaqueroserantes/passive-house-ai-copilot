@@ -1,0 +1,19 @@
+# Next.js
+.next/
+out/
+dist/
+
+# Dependencies
+node_modules/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Env
+.env*.local
+
+# Editor
+.DS_Store
+*.swp
